@@ -1104,7 +1104,8 @@ const ITEMS={
  kese:{n:'Yolcunun kesesi',quest:1,d:'Haydut reisinden aldın. Sahibine götür.'}
 };
 let INV={},EQ={},xp=0,lvl=1,pts=0,talimS=0,foes=[],battle=null,CLEARED=new Set(),Q={yolcu:0},lastQ=0;
-function resetRPG(){INV={ekmek:2};EQ={silah:null,govde:'urba',zirh:'yelek'};xp=0;lvl=1;pts=0;talimS=0;foes=[];battle=null;CLEARED=new Set();Q={yolcu:0};lastQ=0;Object.assign(ST,STD,{kil:'1,5'})}
+function syncEQ(){for(const k of Object.values(EQ))if(k&&!(INV[k]>0))INV[k]=1}
+function resetRPG(){INV={ekmek:2,urba:1,yelek:1};EQ={silah:null,govde:'urba',zirh:'yelek'};xp=0;lvl=1;pts=0;talimS=0;foes=[];battle=null;CLEARED=new Set();Q={yolcu:0};lastQ=0;Object.assign(ST,STD,{kil:'1,5'})}
 resetRPG();
 const mod=s=>Math.floor((s-10)/2);
 const maxHp=()=>Math.max(60,100+(ST.day-12)*4+(lvl-1)*10);
@@ -1197,7 +1198,7 @@ function shopPanel(title='Gezgin satıcı',list=['ekmek','ot','bal','sopa']){pan
 }
 // ---------- save ----------
 const SKEY='serdunk-b1-save';
-function snapshot(){return {v:1,t:Date.now(),LOOK:{...LOOK},ST:{...ST},hp,xp,lvl,pts,INV:{...INV},EQ:{...EQ},purse,stepQ,talimS,area:area==='castle'?'town':area,pos:area==='castle'?[11,5,'down']:[pl.tx,pl.ty,pl.dir],tint:tintTown,sack,kidsDone,alynDone,garrettDone,caught,chicks:chicks.map(c=>[c.tx,c.ty]),cleared:[...CLEARED],Q:{...Q},regionAt,goal:goalEl.dataset.m||'',clock:{...clock},PATH:JSON.parse(JSON.stringify(PATH))}}
+function snapshot(){return {v:1,eqfix:1,t:Date.now(),LOOK:{...LOOK},ST:{...ST},hp,xp,lvl,pts,INV:{...INV},EQ:{...EQ},purse,stepQ,talimS,area:area==='castle'?'town':area,pos:area==='castle'?[11,5,'down']:[pl.tx,pl.ty,pl.dir],tint:tintTown,sack,kidsDone,alynDone,garrettDone,caught,chicks:chicks.map(c=>[c.tx,c.ty]),cleared:[...CLEARED],Q:{...Q},regionAt,goal:goalEl.dataset.m||'',clock:{...clock},PATH:JSON.parse(JSON.stringify(PATH))}}
 function canSave(){return mode==='town'&&!cur&&!waiting&&!fadeTo&&!pendingNext&&!battle&&!diceS&&!mapS}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');return s&&s.v===1?s:null}catch(e){return null}}
 function saveGame(loud){if(!canSave()&&!(panelOn()&&mode==='town')){if(loud)toast('Şu an kaydedilemez');return false}try{localStorage.setItem(SKEY,JSON.stringify(snapshot()));if(loud){toast('Oyun kaydedildi');sfx('ok')}return true}catch(e){if(loud)toast('Tarayıcı kaydı engelledi. Kayıt kodunu kullan.');return false}}
@@ -1212,7 +1213,7 @@ function codePanel(fromTitle){
 function loadGame(s){
  ensureAudio();
  fadeTo=()=>{
-  Object.assign(LOOK,s.LOOK);Object.assign(ST,s.ST);INV={...s.INV};EQ={...s.EQ};xp=s.xp;lvl=s.lvl;pts=s.pts;purse=s.purse;stepQ=s.stepQ;lastQ=stepQ;talimS=s.talimS||0;
+  Object.assign(LOOK,s.LOOK);Object.assign(ST,s.ST);INV={...s.INV};EQ={...s.EQ};syncEQ();if(!s.eqfix){if(!INV.urba)INV.urba=1;if(!INV.yelek&&!INV.deri)INV.yelek=1}xp=s.xp;lvl=s.lvl;pts=s.pts;purse=s.purse;stepQ=s.stepQ;lastQ=stepQ;talimS=s.talimS||0;
   tintTown=s.tint;sack=s.sack;kidsDone=s.kidsDone;alynDone=s.alynDone;garrettDone=s.garrettDone;caught=s.caught;CLEARED=new Set(s.cleared);Q={...s.Q};regionAt=s.regionAt||'honeyholt';if(s.clock){clock.day=s.clock.day;clock.min=s.clock.min}if(s.PATH)PATH=s.PATH;autoTint=tintFor();tintTown=autoTint;lastHour=-1;sleepers.clear();
   chicks=(s.chicks||[]).map(([x,y])=>({tx:x,ty:y,x:x*T,y:y*T,t:Math.random()}));
   mode='town';townSaved=null;battle=null;cut=null;diceS=null;mapS=null;
@@ -1868,7 +1869,7 @@ function gridHTML(sel,act){const cells=bagCells();let h='<div class="bag">';for(
 const questItems=()=>Object.keys(INV).filter(k=>ITEMS[k].quest&&INV[k]>0);
 // inventory panel (replaces list)
 let invSel=-1;
-invPanel=function(){
+invPanel=function(){syncEQ();
  if(mode!=='town'||cur||waiting||fadeTo||battle||mapS||diceS)return;panel.dataset.x='';
  const eqRow=(slot,lab)=>`<div class="eq"><span>${lab}</span>${EQ[slot]?`<img class="ic" src="${icon(EQ[slot])}" alt="">`:''}<b>${EQ[slot]?ITEMS[EQ[slot]].n:'—'}</b>${EQ[slot]?`<button data-u="${slot}" ${roomFor(EQ[slot])?'':'disabled'}>Çıkar</button>`:''}</div>`;
  const cells=bagCells(),c=cells[invSel],it=c&&ITEMS[c[0]];
@@ -1894,7 +1895,7 @@ invPanel=function(){
 let trSel=-1,trMsg='',trPend=null;
 const sellPrice=k=>Math.max(1,Math.floor(val(k)*.5*(1+.06*mod(ST.kar))));
 const wants=(id,k)=>{const w=prof(id).w;return w==='*'||w.includes(CAT[k])};
-function tradePanel(id,onClose){
+function tradePanel(id,onClose){syncEQ();
  panel.dataset.x='';const P=prof(id),nm=(people[id]&&people[id].name)||NAMES[id]||'Satıcı';
  const cells=bagCells(),c=cells[trSel],k=c&&c[0];
  const stock=P.s.map(s=>`<div class="it"><img class="ic" src="${icon(s)}" alt=""><span><b>${ITEMS[s].n}</b> · ${COIN}${price(s)} sikke<small>${ITEMS[s].d}</small></span><button data-b="${s}" ${purse<price(s)||!roomFor(s)?'disabled':''}>Al</button></div>`).join('')||'<p class="note">Satacak bir şeyi yok.</p>';
