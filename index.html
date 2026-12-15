@@ -1077,6 +1077,8 @@ function drawRegion(now){
 const travel=(from,to,title)=>()=>{mapS={t0:performance.now(),from,to,travel:true,title};sfx('whoosh');return 'wait'};
 function openMap(){if(mode==='title'||mode==='end'||mode==='battle'||panelOn()||cur||diceS||waiting||fadeTo)return;ensureAudio();mapS={t0:performance.now(),at:area==='castle'?'honeyholt':regionAt,title:area==='castle'?'HONEYHOLT HİSARI':mode==='town'?(AREAS[area]||{}).title||'HONEYHOLT':''};sfx('ok')}
 addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(mapS&&!mapS.travel){mapS=null}else openMap()}});
+{let buf='';addEventListener('keydown',e=>{const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if(e.key.length!==1)return;buf=(buf+e.key.toLowerCase()).slice(-8);
+ if(buf==='azorahai'){buf='';if(mode==='title'||mode==='end')return;if(INV.lightbringer)return toast('Lightbringer zaten sende');if(typeof bagFree==='function'&&bagFree()<=0)return toast('Çantada yer yok');INV.lightbringer=1;sfx('ok');toast('Lightbringer çantana kondu')}})}
 function toggleFS(){const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('fsbtn').classList.toggle('on',on);$('fsbtn').textContent=on?'Küçült (F)':'Tam ekran (F)';
  try{const d=document.documentElement,fe=document.fullscreenElement||document.webkitFullscreenElement;if(on&&!fe){const r=d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;r&&r.catch&&r.catch(()=>{})}else if(!on&&fe){const r=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen&&document.webkitExitFullscreen();r&&r.catch&&r.catch(()=>{})}}catch(e){}}
 const fsChg=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('fsbtn').classList.remove('on');$('fsbtn').textContent='Tam ekran (F)'}};document.addEventListener('fullscreenchange',fsChg);document.addEventListener('webkitfullscreenchange',fsChg);
@@ -1104,7 +1106,8 @@ const ITEMS={
  kese:{n:'Yolcunun kesesi',quest:1,d:'Haydut reisinden aldın. Sahibine götür.'}
 };
 let INV={},EQ={},xp=0,lvl=1,pts=0,talimS=0,foes=[],battle=null,CLEARED=new Set(),Q={yolcu:0},lastQ=0;
-function syncEQ(){for(const k of Object.values(EQ))if(k&&!(INV[k]>0))INV[k]=1}
+function syncEQ(){for(const k of Object.values(EQ))if(k&&!(INV[k]>0))INV[k]=1;lbSync()}
+function lbSync(){const on=EQ.silah==='lightbringer';if(on&&!ST._lb){for(const k of STK)ST[k]+=99;ST._lb=1;hp=maxHp()}else if(!on&&ST._lb){for(const k of STK)ST[k]-=99;delete ST._lb;hp=Math.min(hp,maxHp())}try{renderStats()}catch(e){}}
 function resetRPG(){INV={ekmek:2,urba:1,yelek:1};EQ={silah:null,govde:'urba',zirh:'yelek'};xp=0;lvl=1;pts=0;talimS=0;foes=[];battle=null;CLEARED=new Set();Q={yolcu:0};lastQ=0;Object.assign(ST,STD,{kil:'1,5'})}
 resetRPG();
 const mod=s=>Math.floor((s-10)/2);
@@ -1818,7 +1821,8 @@ Object.assign(ITEMS,{
 });
 const CAT={ekmek:'food',bal:'food',guvec:'food',balik:'food',peynir:'food',sis:'food',kuruet:'food',bira:'drink',sarap:'drink',ot:'herb',
  tahta:'weapon',bicak:'weapon',pasli:'weapon',kilic:'weapon',sopa:'weapon',yelek:'armor',deri:'armor',urba:'cloth'};
-const VAL={tahta:4,bicak:8,pasli:15,urba:4,yelek:3,deri:25,kilic:40,sopa:5};
+ITEMS.lightbringer={n:'Lightbringer',slot:'silah',dmg:20,hit:10,d:'Alevle parlayan efsanevi kılıç. Kuşanınca tüm statlar +99. Hasar 1-20'};CAT.lightbringer='weapon';
+const VAL={lightbringer:999,tahta:4,bicak:8,pasli:15,urba:4,yelek:3,deri:25,kilic:40,sopa:5};
 const CATN={food:'yiyecek',drink:'içki',herb:'ot',weapon:'silah',armor:'zırh',cloth:'giysi'};
 const val=k=>ITEMS[k].price||VAL[k]||1;
 const TR={
@@ -1848,7 +1852,8 @@ function roomFor(k){if(ITEMS[k].quest)return true;const s=stackOf(k),n=bagCount(
 const ICON={};
 function icon(k){if(ICON[k])return ICON[k];const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');const p=(col,a,b,w=1,h=1)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};const K='#4f4366';
  const cat=CAT[k]||(ITEMS[k].quest?'quest':'');
- if(cat==='weapon'){const bl=k==='tahta'?'#c9a383':k==='sopa'?'#9a6a52':'#d6e0f0';if(k==='sopa'){p(K,5,2,6,12);p(bl,6,3,4,10);p('#6b4a3a',7,11,2,3)}else{const L=k==='bicak'?7:11;for(let i=0;i<L;i++){p(K,3+i,12-i,2,2);p(bl,4+i,12-i,1,1)}p('#9a6a52',2,12,3,3);p('#f2cf72',4,10,3,1)}}
+ if(k==='lightbringer'){for(let i=0;i<11;i++){p('#e8738f',3+i,12-i,2,2);p('#ffd36b',4+i,12-i,1,1)}p('#fff3b0',8,7,1,1);p('#fff3b0',11,4,1,1);p('#6b4a3a',2,12,3,3);p('#f2cf72',4,10,3,1)}
+ else if(cat==='weapon'){const bl=k==='tahta'?'#c9a383':k==='sopa'?'#9a6a52':'#d6e0f0';if(k==='sopa'){p(K,5,2,6,12);p(bl,6,3,4,10);p('#6b4a3a',7,11,2,3)}else{const L=k==='bicak'?7:11;for(let i=0;i<L;i++){p(K,3+i,12-i,2,2);p(bl,4+i,12-i,1,1)}p('#9a6a52',2,12,3,3);p('#f2cf72',4,10,3,1)}}
  else if(cat==='armor'||cat==='cloth'){const col=k==='deri'?'#a0785e':k==='yelek'?'#ecd28e':'#f4b3c2';p(K,3,3,10,11);p(col,4,4,8,9);p(K,6,3,4,2);if(k==='yelek')for(let i=0;i<4;i++)p('#d9b45a',4,5+i*2,8,1)}
  else if(k==='ekmek'){p(K,2,6,12,7);p('#d9a066',3,7,10,5);p('#f2cf72',4,7,8,2)}
  else if(k==='bal'){p(K,4,3,8,11);p('#f2cf72',5,6,6,7);p('#fdf3e7',5,4,6,2)}
@@ -1888,7 +1893,7 @@ invPanel=function(){syncEQ();
  panel.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{EQ[b.dataset.u]=null;invPanel()});
  panel.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const k=b.dataset.e,s=ITEMS[k].slot;const old=EQ[s];EQ[s]=k;if(old&&bagFree()<0){EQ[s]=old;return toast('Çantada yer yok')}sfx('ok');invSel=-1;invPanel()});
  panel.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const k=b.dataset.h;if(hp>=maxHp())return toast('Canın zaten dolu');useItem(k);invSel=-1;invPanel()});
- panel.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const k=b.dataset.dr;INV[k]--;if(!INV[k])delete INV[k];toast(ITEMS[k].n+' bırakıldı');invSel=-1;invPanel()});
+ panel.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const k=b.dataset.dr;INV[k]--;if(!INV[k])delete INV[k];toast(ITEMS[k].n+' atıldı');invSel=-1;invPanel()});
  $('ivS').onclick=()=>{saveGame(true)};$('ivK').onclick=()=>codePanel(false);$('ivX').onclick=closePanel;
 };
 // trade panel
@@ -1906,7 +1911,7 @@ function tradePanel(id,onClose){syncEQ();
  <div class="btns"><button id="trX" class="pri">Bitir</button></div>`,()=>{trSel=-1;trMsg='';trPend=null;if(onClose)onClose()});
  panel.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{trSel=+b.dataset.cell;trPend=null;trMsg='';tradePanel(id,onClose);const f=panel.querySelector('[data-s]');if(f)f.focus()});
  panel.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const s=b.dataset.b;if(purse<price(s)||!roomFor(s))return;purse-=price(s);setPurse();INV[s]=(INV[s]||0)+1;sfx('ok');trMsg=rot('trb',["Güle güle kullan.","İyi seçim.","Yedi bereket versin."])[0];tradePanel(id,onClose)});
- panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;const ok=wants(id,s);
+ panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='lightbringer'){trMsg='Bu kılıca kimse fiyat biçemez. Al, sende kalsın.';trSel=-1;return tradePanel(id,onClose)}const ok=wants(id,s);
   if(!ok&&trPend!==s){trPend=s;trMsg=ITEMS[s].n+' mi? Alırım ama bedavaya.';return tradePanel(id,onClose)}
   INV[s]--;if(!INV[s])delete INV[s];if(ok){const p=sellPrice(s);purse+=p;setPurse();trMsg='Anlaştık, '+p+' sikke.'}else trMsg='Peki, bedavaya alıyorum. Sağ ol.';sfx('ok');trSel=-1;trPend=null;tradePanel(id,onClose)});
  $('trX').onclick=closePanel;
