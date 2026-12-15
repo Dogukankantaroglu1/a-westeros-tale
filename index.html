@@ -73,6 +73,23 @@ body.fs .pads{display:contents}body.fs .dpad{grid-column:1;grid-row:1/3}body.fs 
 .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}.ab button{width:60px;height:60px}.tools button{min-height:34px;font-size:13px;padding:2px 8px}}
 @media(max-width:520px){.dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}.ab button{width:64px;height:64px}h1{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.box i{animation:none}}
+/* plain layout: no console shell */
+body{padding:10px 10px 16px}h1{margin:2px 0 8px;font-size:16px}
+.shell{background:none;border:0;box-shadow:none;padding:0;border-radius:0;max-width:min(1100px,100%,calc((100dvh - 135px)*4/3))}
+.screen{border:3px solid var(--edge);border-radius:6px}
+.pads{margin-top:8px}
+.tools button{min-height:34px;font-size:13px;padding:2px 10px;border-width:3px}
+.help{margin-top:8px;font-size:13px}
+body.fs .shell{padding:0;max-width:min(100%,calc((100dvh - 60px)*4/3))}
+@media(max-width:520px){h1{font-size:12px}}
+body:not(.touch) .dpad,body:not(.touch) .ab{display:none!important}
+body:not(.touch) .pads{display:flex!important;justify-content:center}body:not(.touch) .tools{flex-direction:row!important}
+body.fs:not(.touch) .shell{display:flex!important;flex-direction:column;align-items:center;width:100%;max-width:min(100%,calc((100dvh - 56px)*4/3))!important;gap:0}
+body.fs:not(.touch) .screen{height:auto!important;width:100%!important}
+body.touch .shell{max-width:min(100%,calc((100dvh - 290px)*4/3))}body.touch.fs .shell{max-width:min(100%,calc((100dvh - 250px)*4/3))}
+@media(orientation:landscape) and (max-height:560px){body.touch .shell,body.touch.fs .shell{max-width:none}}
+@media(orientation:landscape) and (max-height:560px){.shell{background:none;border:0;box-shadow:none;padding:0}}
+
 </style>
 </head>
 <body>
@@ -94,10 +111,11 @@ body.fs .pads{display:contents}body.fs .dpad{grid-column:1;grid-row:1/3}body.fs 
   <div class="ab"><button id="abtn" aria-label="A: konuş ve devam et">A</button></div>
  </div>
 </div>
-<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk, Enter ya da A. Çanta için Tab, tam ekran için F.</p>
+<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk ya da Enter. Çanta için Tab, tam ekran için F.</p>
 
 <script>
 {
+try{if(matchMedia('(any-pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)document.body.classList.add('touch')}catch(e){}
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 g.imageSmoothingEnabled=false;
 const W=256,H=192,T=16;
@@ -293,8 +311,8 @@ const COINSRC=(()=>{const c=document.createElement('canvas');c.width=c.height=12
  for(let j=0;j<12;j++)for(let i=0;i<12;i++){const d=Math.hypot(i-5.5,j-5.5);if(d>5.9)continue;let col=d>4.9?'#6b5a8e':(d>3.9&&i+j>12?'#a9b0c8':'#e4e8f2');
   const si=i-4,sj=j-3;if(si>=0&&si<5&&sj>=0&&sj<5&&st[sj][si]==='S')col='#f2c46a';if(d<=4.9&&d>3.9&&i+j<9)col='#fbfcff';x.fillStyle=col;x.fillRect(i,j,1,1)}
  return c.toDataURL()})();
-const COIN='<img class="coin" src="'+COINSRC+'" alt="yıldız">';
-function setPurse(){purseEl.innerHTML=mode==='title'||mode==='end'?'':'Kese: '+COIN+purse+' gümüş yıldız'}
+const COIN='<img class="coin" src="'+COINSRC+'" alt="sikke">';
+function setPurse(){purseEl.innerHTML=mode==='title'||mode==='end'?'':'Kese: '+COIN+purse+' sikke'}
 
 /* ---------- dialogue ---------- */
 let queue=[],cur=null,shown=0,typing=false,onDone=null;
@@ -327,15 +345,15 @@ const talks={
  alyn:()=>stepQ===2?[N("Ser Alyn kılıcını bezle siliyor, seni görünce başını hafifçe sallıyor."),['Dunk',"Bayram dövüşü için ödünç bir kılıç lazım."],['Ser Alyn',"Kendi elinin alıştığını taşıyan daha iyi dövüşür. Benim sandıkta eski bir meşe talim kılıcı var, dengesi iyi."],['Ser Alyn',"Ödünç veririm, ama bir şartla: bayramdan önce bana her akşam gelirsin. Bir tane bile kaçırmazsın."],()=>{giveItem('tahta',1,true)},N("Ser Alyn sandıktan meşe kılıcı çıkarıp sana atıyor. Ağır ama dengesi gerçekten iyi."),['Ser Alyn',"İlk ders şimdi. Kılıcı kolla sallayan bir gün kılıçsız kalır. Güç belden gelir."],N("Güneş batana kadar duruş, ağırlık, kalçadan kesiş. Her hatanda Ser Alyn kılıcının yassı yüzüyle baldırına vuruyor."),['Ser Alyn',"Yeter. Eve git, uyu. Yarın şafakta burada ol. Geç kalırsan hiç gelme."],()=>{talimS=1;tintTown=['#c96f9e',.16];setGoal('Eve dön ve uyu (kasap dükkânı)')}]
   :[['Ser Alyn',"Kılıcı kolla sallayan bir gün kılıçsız kalır. Güç belden gelir."]],
  perk:()=>[N("Perk, balıkçı oğlu. Sırım gibi, çok hızlı. Sana yana kaymayı o öğretti."),N("Kemerini sıkıp sana göz kırpıyor.")],
- baker:()=>[['Fırıncı kadın',"Taze arpa-buğday somunu 1 peni. Koyun etli börek 3 peni. Bal keki 4 peni."]],
- skewer:()=>stepQ===0?[N("Şişçinin ocağında et cızırdıyor."),['Dunk',"Şiş, yanına bira. Bir de ekmek kat."],dice({l:'Pazarlık',r:12,m:2,dc:13}),N("Şişçi homurdanıp bir peni iniyor ve ekmeği de ekliyor."),N("Yanına fırıncıdan koyun etli börek. Hepsi 8 peni. Yemek karnını doyuruyor."),()=>{purse=32;setPurse();stepQ=1;setGoal('Kasaplar Yolu: Demirci Orrin')},['Dunk',"Şimdi ekipman. Demirci, zırhçı, her kimse."]]
-  :[N("Koyun şişi bir porsiyon 5 peni. Bütün kızarmış tavuk 8 peni.")],
- fish:()=>[['Balıkçı',"Balık çorbası, ekmekli kase 3 peni! Közlenmiş yılan balığı, baharatlı, 4 peni!"]],
- cheese:()=>[['Peynirci',"Koyun peyniri dilimi 2 peni. Bal peteği, avuç büyüklüğü, 4 peni."]],
- mina:()=>[N("Mina çuvalların başında dikiliyor. Seni görünce kaşını kaldırıyor."),N("Babasının tezgâhında Honeywine var, bir bardağı 3 peni.")],
+ baker:()=>[['Fırıncı kadın',"Taze arpa-buğday somunu 1 sikke. Koyun etli börek 3 sikke. Bal keki 4 sikke."]],
+ skewer:()=>stepQ===0?[N("Şişçinin ocağında et cızırdıyor."),['Dunk',"Şiş, yanına bira. Bir de ekmek kat."],dice({l:'Pazarlık',r:12,m:2,dc:13}),N("Şişçi homurdanıp bir sikke iniyor ve ekmeği de ekliyor."),N("Yanına fırıncıdan koyun etli börek. Hepsi 8 sikke. Yemek karnını doyuruyor."),()=>{purse=32;setPurse();stepQ=1;setGoal('Kasaplar Yolu: Demirci Orrin')},['Dunk',"Şimdi ekipman. Demirci, zırhçı, her kimse."]]
+  :[N("Koyun şişi bir porsiyon 5 sikke. Bütün kızarmış tavuk 8 sikke.")],
+ fish:()=>[['Balıkçı',"Balık çorbası, ekmekli kase 3 sikke! Közlenmiş yılan balığı, baharatlı, 4 sikke!"]],
+ cheese:()=>[['Peynirci',"Koyun peyniri dilimi 2 sikke. Bal peteği, avuç büyüklüğü, 4 sikke."]],
+ mina:()=>[N("Mina çuvalların başında dikiliyor. Seni görünce kaşını kaldırıyor."),N("Babasının tezgâhında Honeywine var, bir bardağı 3 sikke.")],
  old:()=>[N("Uzun, gri sakallı, yamalı pelerinli yaşlı bir şövalye. Yanında yaşlı bir at, belinde eski bir kılıç."),N("Omuzlarına bakıyor. Henüz konuşmadınız.")],
  garrett:()=>[N("Babam Garrett Kasap. Kısa boylu, geniş omuzlu, işaret parmağı eksik, sakin."),N("Tezgâhında et doğruyor. Seni görünce başını sallıyor.")],
- orrin:()=>stepQ===1?[N("Kasaplar Yolu'nun ucu. Körük sesi, kömür dumanı, duvarda asılı nallar, kemerler, birkaç yamalı mail gömlek."),['Orrin',"Çok uzunsun, oğlum. Kemerin boyu da buna göre pahalı."],N("Sağlam deri kemer 8 yıldız. Ağır meşe talim kılıcı 6 yıldız. Gerçek çelik kılıç yaklaşık bir altın ejderha."),['Dunk',"Çelik kılıç ver, yanında bir ay çalışayım. Olur mu?"],dice({l:'Pazarlık',r:6,m:2,dc:16}),['Orrin',"Çelik kılıç mı? Bir aylık çıraklık karşılığı? Oğlum, o kılıç bir ejderha eder. Sen bana bir ayda iki yıldızlık iş çıkarmazsın."],['Orrin',"Dürüst çocuksun, bunu görüyorum. Ama çelik kılıç dövmeyi bilmeden taşıyamazsın."],['Orrin',"Bir ay günde yarım gün çalış, sana günde 2 peni vereyim. Kılıcın nasıl yapıldığını bilen, kılıcı daha iyi tutar."],['Dunk',"Hadi lan kazıkçı! Ser Alyn'e gidiyorum, talime."],['Orrin',"Kazıkçı, ha! Çelik fiyatını ben koymadım, Yedi koydu. Kapım açık, oğlum."],()=>{stepQ=2;setGoal('Talim sahası: Ser Alyn')}]
+ orrin:()=>stepQ===1?[N("Kasaplar Yolu'nun ucu. Körük sesi, kömür dumanı, duvarda asılı nallar, kemerler, birkaç yamalı mail gömlek."),['Orrin',"Çok uzunsun, oğlum. Kemerin boyu da buna göre pahalı."],N("Sağlam deri kemer 8 sikke. Ağır meşe talim kılıcı 6 sikke. Gerçek çelik kılıç yaklaşık iki yüz sikke."),['Dunk',"Çelik kılıç ver, yanında bir ay çalışayım. Olur mu?"],dice({l:'Pazarlık',r:6,m:2,dc:16}),['Orrin',"Çelik kılıç mı? Bir aylık çıraklık karşılığı? Oğlum, o kılıç iki yüz sikke eder. Sen bana bir ayda altmış sikkelik iş çıkarmazsın."],['Orrin',"Dürüst çocuksun, bunu görüyorum. Ama çelik kılıç dövmeyi bilmeden taşıyamazsın."],['Orrin',"Bir ay günde yarım gün çalış, sana günde 2 sikke vereyim. Kılıcın nasıl yapıldığını bilen, kılıcı daha iyi tutar."],['Dunk',"Hadi lan kazıkçı! Ser Alyn'e gidiyorum, talime."],['Orrin',"Kazıkçı, ha! Çelik fiyatını ben koymadım, Yedi koydu. Kapım açık, oğlum."],()=>{stepQ=2;setGoal('Talim sahası: Ser Alyn')}]
   :[['Orrin',stepQ===0?"Önce karnını doyur, oğlum. Aç adamla pazarlık yapmam.":"Kapım açık, oğlum."]]
 };
 const signs={
@@ -414,7 +432,7 @@ function festivalScript(){
  return [
   N("Bayram sabahı rıhtım bal şekeri ve közlenmiş balık kokuyor. Meydana saman balyalarından bir halka kurulmuş."),
   N("Renkli bayrakların altında Hightower armalı pelerinli bir adam oturuyor: lordun kâhyası. Ödül onun elinden verilecek."),
-  setPurseTo(30),N("Kaydını 2 yıldızla yaptırıyorsun. Ser Alyn'in ödünç meşe kılıcı elinde, dengesi gerçekten iyi."),
+  setPurseTo(30),N("Kaydını 2 sikkeyle yaptırıyorsun. Ser Alyn'in ödünç meşe kılıcı elinde, dengesi gerçekten iyi."),
   ['Ser Alyn',"Önce oku, sonra vur."],
   N("Kural: ahşap kılıç, ilk üç temas kazanır. Eleme usulü, üç tur."),
   cap('1. TUR: RIHTIM İŞÇİSİ'),setOpp('dock'),()=>{play('fight')},
@@ -439,11 +457,11 @@ function festivalScript(){
   ()=>{fx.score=[1,1];sfx('hit');fx.shake=1},N("Yumruk yanağına..."),()=>{fx.score=[2,1];sfx('hit');fx.shake=1},N("...sonra kaburgasına."),()=>{fx.score=[3,1];sfx('hit');fx.shake=1},
   N("Kâhya elini kaldırıyor. Dövüş bitti."),()=>{play('market')},
   ['Kalabalık',"Bu dövüş değil, kavgaydı."],
-  setPurseTo(65),N("Ödül: 5 gümüş geyik ve lordun yanında yer."),
+  setPurseTo(65),N("Ödül: 35 sikke ve lordun yanında yer."),
   N("Ser Alyn ödünç kılıcı yerden alıp bezle siliyor. Bir şey söylemeden seni süzüyor."),
   cap(''),()=>{fx.tackle=0;fx.opp.x=13*T;fx.opp.y=9*T;fx.dunk.x=12*T;fx.dunk.y=9*T;fx.swords=false;fx.barrel=true},
   N("Kalabalık dağılırken Perk meydanın kenarında, bir fıçının yanında oturuyor. Burnuna ıslak bir bez bastırmış."),
-  N("Yanına çömeliyorsun ve ödül kesesinden bir geyik uzatıyorsun."),
+  N("Yanına çömeliyorsun ve ödül kesesinden birkaç sikke uzatıyorsun."),
   ['Perk',"Beni yenmek için hile gibi bir şey yaptın."],
   ['Perk',"Ama kural yoktu, ben de aynı şeyi yapabilirdim. Yapmadım. Bu da benim kusurum."],
   ['Perk',"Parayı sakla. Ama bir daha benimle çalışırken beni düşman gibi ezme."],
@@ -495,18 +513,18 @@ function updChicks(dt){
 function chick(x,y,flip){g.save();if(flip){g.translate(x+16,0);g.scale(-1,1);x=0}px('#ffffff',x+3,y+8,8,6);px('#ffffff',x+8,y+5,4,4);px('#e8738f',x+9,y+3,2,2);px('#f2cf72',x+12,y+7,2,1);px('#4f4366',x+10,y+6,1,1);px('#e4dcf3',x+4,y+10,4,2);px('#f2cf72',x+5,y+14,1,2);px('#f2cf72',x+8,y+14,1,2);g.restore()}
 const D_=t=>['Dunk',t];
 Object.assign(talks,{
- garrettB:()=>stepQ===4?[N("Perk'i koluna girip Kasaplar Yolu'na getirdin."),['Perk',"Kendim yürüyebilirim."],N("Ama kolunu çekmiyor. Garrett bir tabure çekip Perk'in önüne koyuyor, ıslak bir bezi yanağına uzatıyor."),['Garrett',"Önce karın doyar, sonra anlatırsınız."],N("Koyun budu, taze somun, bal keki, balık çorbası, elma ve üç bardak bira. Hepsi 13 peni."),N("Fırıncı kadın kapıdan başını uzatıp Perk için sıcak bir somun daha bırakıyor."),['Fırıncı kadın',"Ödeme yok, çocuğa."],D_("Kâhyaya gitmem lazım."),()=>{purse=63;setPurse();stepQ=5;setGoal('Hisar: kâhyaya kendini tanıt')}]
+ garrettB:()=>stepQ===4?[N("Perk'i koluna girip Kasaplar Yolu'na getirdin."),['Perk',"Kendim yürüyebilirim."],N("Ama kolunu çekmiyor. Garrett bir tabure çekip Perk'in önüne koyuyor, ıslak bir bezi yanağına uzatıyor."),['Garrett',"Önce karın doyar, sonra anlatırsınız."],N("Koyun budu, taze somun, bal keki, balık çorbası, elma ve üç bardak bira. Hepsi 13 sikke."),N("Fırıncı kadın kapıdan başını uzatıp Perk için sıcak bir somun daha bırakıyor."),['Fırıncı kadın',"Ödeme yok, çocuğa."],D_("Kâhyaya gitmem lazım."),()=>{purse=63;setPurse();stepQ=5;setGoal('Hisar: kâhyaya kendini tanıt')}]
   :stepQ===11?[N("Garrett tezgâhı kapatmış, bıçaklarını bileyliyor. Üç gün gideceğini söylüyorsun."),['Garrett',"Leydinin eskortu. Peki."],N("Bayramda nasıl kazandığını kısa ve dürüst anlatıyorsun. Atılışı, yumrukları, Perk'i."),['Garrett',"Kasaplıkta da böyledir. Kuvvet işi başlatır, elin neyi kestiğini bilmesi işi bitirir. Sert vurdun, bedelini ödedin, Perk'le düzelttin. Bu kadar."],N("Tezgâhın altından dar bir bez paket çıkarıyor: kendi eski kasap bıçağı. Kısa, ağır, sapı yıllardır tutulmaktan koyulaşmış."),['Garrett',"Kılıç değil. Ama eline bir şey lazım olursa, sap iyidir."],()=>{giveItem('bicak');garrettDone=true;checkFarewell()}]
   :null,
  alynB:()=>stepQ===6?[N("Ser Alyn sahada tek başına, meşale ışığında kılıcını bezle siliyor. Ödünç meşe kılıcı iki eliyle uzatıyorsun."),['Ser Alyn',"Elinde kalsın. Bayramda iyi kullandın. Atılışın kaba ama işe yaradı. Güç belden gelir, dedim ya, bugün bunu gösterdin."],['Ser Alyn',"Şimdi çeviklik: ayakların hâlâ ağır. Sana yarın sabah bir şey göstereceğim."],()=>{fadeTo=()=>{tintTown=null;stepQ=7;ensureActor('hob',15,11);placePl(13,11,'right');setGoal('Sabah: Kümesçi Hob')}}]
   :stepQ===11?[['Ser Alyn',"Leydi eskortu. Kâhya sana güveniyor demek. Dinle, çünkü bunu bir kez söylerim."],['Ser Alyn',"Yolda en tehlikeli an dövüş değil, duraklamadır. Dere geçidi, orman girişi, handa gece. Gözün oralarda olsun."],['Ser Alyn',"Leydinin yanından ayrılma. Haydut seni oyalar, asıl hedef arabadır."],['Ser Alyn',"Kılıcı çekmeden önce çavuşa bak. O çekmeden sen çekme."],['Ser Alyn',"Hazırsın. Ya da yeterince hazırsın, ki asıl olan o."],()=>{alynDone=true;checkFarewell()}]
   :null,
  steward:()=>stepQ===5?[N("Kâhya hisarın dış avlusuna bir masa kurdurmuş. Orta yaşlı, ince yüzlü, parmaklarında mürekkep lekesi."),['Kâhya',"Garrett'in oğlu. Meydandaki o atılış... Rıhtım işçilerinin çoğu üç temas için bu kadar ileri gitmez."],N("Kendini tanıtıyorsun: adın, babanın mesleği, hedefin. Dünyanın en iyi silahşörü olmak."),dice({l:'İkna',r:12,m:3,dc:14}),['Kâhya',"Güçlüsün, hırslısın, kaybetmeyi sevmiyorsun. Lord bunu sever. Bir ay içinde lordun adamları şehre inecek. O zaman ismini yazdırırım. Yer sana ait."],()=>{stepQ=6;setGoal('Talim sahası: Ser Alyn')}]
-  :stepQ===10?[N("Kâhya mum ışığında kâğıtlarını düzenliyor. Görev isteğini duyunca kalemini bırakıyor."),['Kâhya',"Tesadüf. Lord Hightower'ın kuzenlerinden Leydi Marwyn, Oldtown'a dönüyor. Honeyholt'tan şehre iki günlük yol. Eskortta biri hasta düştü. Boş yer senin, istersen."],['Kâhya',"Dövüş istemiyorum. Leydi sağ ve rahat varsın. Kontrolün olduğunu göster."],D_("Kısa kılıç verirseniz ve ücreti biraz artırırsanız olur."),['Kâhya',"Son dakika, ha. Zor durumda olduğumuzu biliyorsun ve bunu kullanıyorsun."],dice({l:'Pazarlık',r:12,m:5,dc:14}),N("Kâhya bir an sessiz kalıyor, sonra hafifçe gülümsüyor."),['Kâhya',"Bu iş ticaret demek. Sevdim. Önden bir geyik, Oldtown'a varınca iki geyik daha. Kısa kılıcı çavuş verecek, dönüşte de geri alır."],['Kâhya',"Yarın şafakta ahırda ol. Çavuş seni bekliyor."],()=>{purse=77;setPurse();stepQ=11;tintTown=['#c96f9e',.16];setGoal('Veda: Ser Alyn ve Garrett')}]
+  :stepQ===10?[N("Kâhya mum ışığında kâğıtlarını düzenliyor. Görev isteğini duyunca kalemini bırakıyor."),['Kâhya',"Tesadüf. Lord Hightower'ın kuzenlerinden Leydi Marwyn, Oldtown'a dönüyor. Honeyholt'tan şehre iki günlük yol. Eskortta biri hasta düştü. Boş yer senin, istersen."],['Kâhya',"Dövüş istemiyorum. Leydi sağ ve rahat varsın. Kontrolün olduğunu göster."],D_("Kısa kılıç verirseniz ve ücreti biraz artırırsanız olur."),['Kâhya',"Son dakika, ha. Zor durumda olduğumuzu biliyorsun ve bunu kullanıyorsun."],dice({l:'Pazarlık',r:12,m:5,dc:14}),N("Kâhya bir an sessiz kalıyor, sonra hafifçe gülümsüyor."),['Kâhya',"Bu iş ticaret demek. Sevdim. Önden yedi sikke, Oldtown'a varınca on dört sikke daha. Kısa kılıcı çavuş verecek, dönüşte de geri alır."],['Kâhya',"Yarın şafakta ahırda ol. Çavuş seni bekliyor."],()=>{purse=77;setPurse();stepQ=11;tintTown=['#c96f9e',.16];setGoal('Veda: Ser Alyn ve Garrett')}]
   :[['Kâhya',stepQ>=11?"Yarın şafakta ahırda ol.":"Lordun adamları bir ay içinde şehre inecek."]],
- hob:()=>stepQ===7?[N("Balık Pazarı Sokağı'nın arkasında kümesçi Hob seni çağırıyor: geniş göbekli, kalın bıyıklı. Bayram sonrası tavuklar çitten kaçmış."),['Hob',"Yakalayan her tavuk için yarım peni. Boyunları kırma, canlı getir. Gün batımına kadar süre."],()=>{spawnChicks();stepQ=8;setGoal('Tavuk yakala: 0/5')}]
+ hob:()=>stepQ===7?[N("Balık Pazarı Sokağı'nın arkasında kümesçi Hob seni çağırıyor: geniş göbekli, kalın bıyıklı. Bayram sonrası tavuklar çitten kaçmış."),['Hob',"Yakaladığın her iki tavuğa bir sikke. Boyunları kırma, canlı getir. Gün batımına kadar süre."],()=>{spawnChicks();stepQ=8;setGoal('Tavuk yakala: 0/5')}]
   :stepQ===8?[['Hob',"Daha tavuk var! Canlı getir."]]
-  :stepQ===9?[N("Üç hafta boyunca her sabah Ser Alyn, öğleden sonra tavuk."),['Ser Alyn',"Ağırlık topukta değil, ayak ucunda. Kılıç elden önce ayaktan başlar."],dice({l:'Tavuk avı',r:17,m:0,dc:12}),N("Bir horoz suratına atladı, Hob güldü. Ama ayakların artık kaz gibi değil. Çevikliğin bir puan arttı."),N("Yüz tavuk, elli peni."),['Hob',"Güçlü, hızlı, inatçı. Kaz değilsin artık. Al şu da bahşiş."],()=>{ST.cev+=1;clock.day+=21;renderStats();purse=70;setPurse();stepQ=10;setGoal('Hisar: kâhyaya iş sor')}]
+  :stepQ===9?[N("Üç hafta boyunca her sabah Ser Alyn, öğleden sonra tavuk."),['Ser Alyn',"Ağırlık topukta değil, ayak ucunda. Kılıç elden önce ayaktan başlar."],dice({l:'Tavuk avı',r:17,m:0,dc:12}),N("Bir horoz suratına atladı, Hob güldü. Ama ayakların artık kaz gibi değil. Çevikliğin bir puan arttı."),N("Yüz tavuk, elli sikke."),['Hob',"Güçlü, hızlı, inatçı. Kaz değilsin artık. Al şu da bahşiş."],()=>{ST.cev+=1;clock.day+=21;renderStats();purse=70;setPurse();stepQ=10;setGoal('Hisar: kâhyaya iş sor')}]
   :[['Hob',"Kaz değilsin artık."]]
 });
 function checkFarewell(){if(alynDone&&garrettDone){queue.push(N("Eve dönüyorsun. Garrett'in bıçağını yatağının başına koyup tavan kirişlerine bakarken uykuya dalıyorsun."),...caravanScript());onDone=toEnd}}
@@ -723,17 +741,17 @@ const oldSk=talks.skewer,oldOr=talks.orrin,oldMina=talks.mina;
 Object.assign(talks,{
  baker:()=>sack===2?[N("Un çuvalını fırıncının kapısına bırakıyorsun."),['Fırıncı kadın',"Yedi seni korusun, evlat. Al, sıcak bir bal keki. Para isteme, ayıp olur."],()=>{sack=3;sideRefresh();sfx('ok')}]
   :sack===0&&stepQ>=1?[['Fırıncı kadın',"Evlat, uzun bacakların var. Rıhtımdaki Mina'dan un çuvalımı getirir misin? Benim dizler eskisi gibi değil."],()=>{sack=1;sideRefresh()}]
-  :rot('baker',[['Fırıncı kadın',"Taze arpa-buğday somunu 1 peni. Koyun etli börek 3 peni. Bal keki 4 peni."],['Fırıncı kadın',"Garrett iyi adamdır. Konuşmaz ama iyi adamdır."],['Fırıncı kadın',post()?"Bayramda seni izledim. Her sabah ekmeğimi yiyen çocuk büyümüş.":"Bayram yaklaştı. Bal keki siparişleri bitmiyor."]]),
+  :rot('baker',[['Fırıncı kadın',"Taze arpa-buğday somunu 1 sikke. Koyun etli börek 3 sikke. Bal keki 4 sikke."],['Fırıncı kadın',"Garrett iyi adamdır. Konuşmaz ama iyi adamdır."],['Fırıncı kadın',post()?"Bayramda seni izledim. Her sabah ekmeğimi yiyen çocuk büyümüş.":"Bayram yaklaştı. Bal keki siparişleri bitmiyor."]]),
  mina:()=>sack===1?[N("Mina çuvalların arasından bir un çuvalını çekip sana uzatıyor."),['Mina',"Fırıncının çuvalı mı? Al. Sırtına koy, kucağında taşıma, belin gider."],()=>{sack=2;sideRefresh()}]
   :rot('mina',[oldMina(),[N(post()?"Mina sana kısa bir bakış atıyor. Bayramı hatırlıyor gibi, ama bir şey demiyor.":"Mina çuvalları sayıyor, dudakları sessizce kıpırdıyor.")],[N("Babasının Honeywine fıçılarından tatlı bir koku geliyor.")]]),
- skewer:()=>stepQ===0?oldSk():rot('skewer',[[N("Koyun şişi bir porsiyon 5 peni. Bütün kızarmış tavuk 8 peni.")],['Şişçi',"Şişin sırrı kömürde, evlat. Çok sıcak yakarsan dışı kömür, içi çiğ kalır."],['Şişçi',post()?"Kâhyanın ödülünü sen almışsın. Bir dahaki şişe yarım peni ekle, ünlü oldun.":"Bayramda ocağı sabaha kadar yakacağım. Herkes acıkır."]]),
- fish:()=>rot('fish',[['Balıkçı',"Balık çorbası, ekmekli kase 3 peni! Közlenmiş yılan balığı, baharatlı, 4 peni!"],['Balıkçı',"Oldtown gemileri bu hafta erken geldi. Limanda her dilden insan var diyorlar."],['Balıkçı',post()?"Perk'i nasıl devirdin, anlat bakalım? Benim oğlan da onun kadar hızlı değil.":"Perk bu sabah ağları benimle çekti. Elleri hızlı o çocuğun."]]),
- cheese:()=>rot('cheese',[['Peynirci',"Koyun peyniri dilimi 2 peni. Bal peteği, avuç büyüklüğü, 4 peni."],['Peynirci',"Arılar bu yıl iyi çalıştı. Honeyholt'un balı Oldtown'da bile aranır."],['Peynirci',eve()?"Akşam oldu, petekleri topluyorum. Yarın erken gel.":"Peteği güneşte bırakma, akar gider."]]),
+ skewer:()=>stepQ===0?oldSk():rot('skewer',[[N("Koyun şişi bir porsiyon 5 sikke. Bütün kızarmış tavuk 8 sikke.")],['Şişçi',"Şişin sırrı kömürde, evlat. Çok sıcak yakarsan dışı kömür, içi çiğ kalır."],['Şişçi',post()?"Kâhyanın ödülünü sen almışsın. Bir dahaki şişe bir sikke ekle, ünlü oldun.":"Bayramda ocağı sabaha kadar yakacağım. Herkes acıkır."]]),
+ fish:()=>rot('fish',[['Balıkçı',"Balık çorbası, ekmekli kase 3 sikke! Közlenmiş yılan balığı, baharatlı, 4 sikke!"],['Balıkçı',"Oldtown gemileri bu hafta erken geldi. Limanda her dilden insan var diyorlar."],['Balıkçı',post()?"Perk'i nasıl devirdin, anlat bakalım? Benim oğlan da onun kadar hızlı değil.":"Perk bu sabah ağları benimle çekti. Elleri hızlı o çocuğun."]]),
+ cheese:()=>rot('cheese',[['Peynirci',"Koyun peyniri dilimi 2 sikke. Bal peteği, avuç büyüklüğü, 4 sikke."],['Peynirci',"Arılar bu yıl iyi çalıştı. Honeyholt'un balı Oldtown'da bile aranır."],['Peynirci',eve()?"Akşam oldu, petekleri topluyorum. Yarın erken gel.":"Peteği güneşte bırakma, akar gider."]]),
  old:()=>rot('old',[[N("Uzun, gri sakallı, yamalı pelerinli yaşlı bir şövalye. Yanında yaşlı bir at, belinde eski bir kılıç."),N("Omuzlarına bakıyor. Henüz konuşmadınız.")],[N("Yaşlı şövalye atının yelesini tarıyor. Seni fark ediyor ama konuşmuyor.")],[N("Bir an konuşacak gibi oluyor. Sonra vazgeçip denize dönüyor.")]]),
  orrin:()=>stepQ===1?oldOr():rot('orrin',[oldOr(),[N("Orrin körüğü çekiyor. Kıvılcımlar örsün üstünde dans ediyor.")],['Orrin',post()?"Bayramda kılıcını yere attığını duydum. Ahşapsa sorun değil. Çeliği atarsan bir daha bulamazsın.":"Uzun adamın kemeri uzun olur, oğlum. Bunu unutma."]]),
  fishwife:()=>rot('fishwife',post()?[['Balıkçı karısı',"Perk'in burnunu sen mi kırdın? Annesi hâlâ söyleniyor."],['Balıkçı karısı',"Meydandaki o atılışı herkes konuşuyor. Kimi alkışlıyor, kimi homurdanıyor."],['Balıkçı karısı',eve()?"Akşam oldu, ağları kurutmaya astık. Rıhtım yine balık kokuyor.":"Bugün ağlar dolu geldi. Deniz de bayramı kutluyor."]]
   :[['Balıkçı karısı',"Bayramda halk dövüşüne yazılacakmışsın, Garrett'in oğlu? Kafana dikkat et."],['Balıkçı karısı',"Bu sabah ağlar boş geldi. Deniz de bayram yapıyor herhalde."],['Balıkçı karısı',"Bal şekerinin kokusu rıhtıma kadar geliyor. Bayram yaklaştı."]]),
- wine:()=>rot('wine',[['Şarapçı',"Honeywine bu yıl tatlı oldu. Arılar iyi çalıştı, üzüm de nazlanmadı."],['Şarapçı',"Mina'nın elinden iş kaçmaz. Çuvalları benden iyi sayar."],['Şarapçı',post()?"Kâhyanın masasında adın yazılıymış, öyle diyorlar. Lordun adamları gelince bir kadeh benden.":"Oldtown tüccarları fıçı başına iki geyik veriyor. Az değil, çok da değil."]]),
+ wine:()=>rot('wine',[['Şarapçı',"Honeywine bu yıl tatlı oldu. Arılar iyi çalıştı, üzüm de nazlanmadı."],['Şarapçı',"Mina'nın elinden iş kaçmaz. Çuvalları benden iyi sayar."],['Şarapçı',post()?"Kâhyanın masasında adın yazılıymış, öyle diyorlar. Lordun adamları gelince bir kadeh benden.":"Oldtown tüccarları fıçı başına on dört sikke veriyor. Az değil, çok da değil."]]),
  dock:()=>rot('dockw',post()?[['Rıhtım işçisi',"Bayramda beni yenen sendin. Kolum hâlâ sızlıyor. İyi okudun beni."],['Rıhtım işçisi',"Sol omzumu önce açıyormuşum. Ser Alyn de söyledi. Şimdi çuvalı sağ omzuma alıyorum."]]
   :[['Rıhtım işçisi',"Çuval taşımak kılıç sallamaktan zordur, inan bana."],['Rıhtım işçisi',"Ben de bayrama yazıldım. Kollarıma güveniyorum."]]),
  monk:()=>rot('monk',[['Gezgin keşiş',"Yedi seni korusun, evlat. Yol uzun, sabır daha uzun."],['Gezgin keşiş',"Ana'ya bir mum yak, Savaşçı'ya bir dua et. İkisi de gerekir."],['Gezgin keşiş',"Oldtown'dan geliyorum. Yollar sakin, ama her geçitte dikkat et."]]),
@@ -752,8 +770,8 @@ Object.assign(signs,{
  ',':[N("Bir yaban gülü. Kokusu baldan bile tatlı.")],
  w:null,t:null,f:[N("Ser Alyn'in talim sahası. Çocuklar burada sopayla dövüşmeyi öğreniyor.")]
 });
-const boardLines=()=>stepQ<3?[N("İlan tahtası: \"Hasat Bayramı! Meydanda halk dövüşü. Kayıt iki gümüş yıldız. Ödül beş gümüş geyik ve lordun yanında yer.\"")]
- :stepQ<9?[N("İlan tahtası: \"Kaçan tavukları görenler Kümesçi Hob'a haber versin. Tavuk başına yarım peni.\""),N("Altında başka bir not: \"Oldtown yolunda soygunlar oldu. Yolcular geçitlerde dikkatli olsun.\"")]
+const boardLines=()=>stepQ<3?[N("İlan tahtası: \"Hasat Bayramı! Meydanda halk dövüşü. Kayıt iki sikke. Ödül otuz beş sikke ve lordun yanında yer.\"")]
+ :stepQ<9?[N("İlan tahtası: \"Kaçan tavukları görenler Kümesçi Hob'a haber versin. İki tavuğa bir sikke.\""),N("Altında başka bir not: \"Oldtown yolunda soygunlar oldu. Yolcular geçitlerde dikkatli olsun.\"")]
  :[N("İlan tahtası: \"Oldtown yolunda soygunlar oldu. Yolcular geçitlerde dikkatli olsun.\""),N("Altında biri kömürle bir arı çizmiş.")];
 const seaLines=[[N("Martılar bir balıkçı teknesini kovalıyor.")],[N("Ufukta beyaz yelkenli bir Oldtown gemisi.")],[N("Dalgalar rıhtım direklerine vurup geri çekiliyor. Tuz kokusu.")]];
 const treeLines=[[N("Dalda bir arı kovanı asılı. Uzak durmak en iyisi.")],[N("Ağacın gölgesi serin. Bir an oturup dinlenmek istiyorsun.")]];
@@ -1020,7 +1038,7 @@ let hp=100;const ST={guc:15,cev:10,day:12,kar:14,zih:10,kil:'1,5'};
 function renderStats(){const el=$('stat');if(!el)return;if(mode==='title'||mode==='end'){el.style.display='none';return}el.style.display='';
  el.querySelector('i').style.width=Math.max(0,hp/maxHp()*100)+'%';el.querySelector('i').style.background=hp>maxHp()/2?'#e8738f':hp>maxHp()/4?'#f2a65a':'#c94060';
  $('hpn').textContent=Math.round(hp);$('sts').innerHTML=esc(LOOK.name)+' · Sv '+lvl+' · Zırh '+pAC()+'<br>GÜÇ '+ST.guc+' · ÇEV '+ST.cev+' · DAY '+ST.day+'<br>KAR '+ST.kar+' · ZİH '+ST.zih+' · KILIÇ '+ST.kil}
-$('stat').onclick=()=>$('stat').classList.toggle('open');addEventListener('keydown',e=>{if(e.key==='i'||e.key==='I'||e.key==='Tab'){e.preventDefault();$('stat').classList.toggle('open')}});
+$('stat').onclick=()=>$('stat').classList.toggle('open');addEventListener('keydown',e=>{if(e.key==='i'||e.key==='I'){$('stat').classList.toggle('open')}});
 const hurt=v=>()=>{hp=Math.max(5,hp-v);renderStats()},heal=v=>()=>{hp=Math.min(maxHp(),hp+v);renderStats()};
 // region map
 const RP={honeyholt:[188,46],ford:[150,94],inn:[116,124],oldtown:[70,152]};
@@ -1060,8 +1078,8 @@ const travel=(from,to,title)=>()=>{mapS={t0:performance.now(),from,to,travel:tru
 function openMap(){if(mode==='title'||mode==='end'||mode==='battle'||panelOn()||cur||diceS||waiting||fadeTo)return;ensureAudio();mapS={t0:performance.now(),at:area==='castle'?'honeyholt':regionAt,title:area==='castle'?'HONEYHOLT HİSARI':mode==='town'?(AREAS[area]||{}).title||'HONEYHOLT':''};sfx('ok')}
 addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(mapS&&!mapS.travel){mapS=null}else openMap()}});
 function toggleFS(){const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('fsbtn').classList.toggle('on',on);$('fsbtn').textContent=on?'Küçült (F)':'Tam ekran (F)';
- try{if(on){const r=document.documentElement.requestFullscreen;r&&document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('fsbtn').classList.remove('on');$('fsbtn').textContent='Tam ekran (F)'}});
+ try{const d=document.documentElement,fe=document.fullscreenElement||document.webkitFullscreenElement;if(on&&!fe){const r=d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;r&&r.catch&&r.catch(()=>{})}else if(!on&&fe){const r=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen&&document.webkitExitFullscreen();r&&r.catch&&r.catch(()=>{})}}catch(e){}}
+const fsChg=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('fsbtn').classList.remove('on');$('fsbtn').textContent='Tam ekran (F)'}};document.addEventListener('fullscreenchange',fsChg);document.addEventListener('webkitfullscreenchange',fsChg);
 $('fsbtn').onclick=()=>{toggleFS();$('fsbtn').blur()};
 addEventListener('keydown',e=>{const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if(e.key==='f'||e.key==='F')toggleFS()});
 $('mapbtn').onclick=()=>{if(mapS&&!mapS.travel){mapS=null}else openMap()};
@@ -1173,7 +1191,7 @@ function useItem(k){INV[k]--;if(!INV[k])delete INV[k];const h=Math.min(maxHp()-h
 // ---------- shop ----------
 const price=k=>Math.max(1,Math.round(ITEMS[k].price*(1-.06*mod(ST.kar))));
 function shopPanel(title='Gezgin satıcı',list=['ekmek','ot','bal','sopa']){panel.dataset.x='';
- openPanel(`<h2>${title} <small>Kese: ${COIN}${purse} yıldız${mod(ST.kar)>0?' · Karizma indirimi':''}</small></h2><div class="items">${list.map(k=>`<div class="it"><span><b>${ITEMS[k].n}</b> · ${COIN}${price(k)} yıldız<small>${ITEMS[k].d}${INV[k]?' · Çantada '+INV[k]:''}</small></span><button data-b="${k}" ${purse<price(k)?'disabled':''}>Satın al</button></div>`).join('')}</div><div class="btns"><button id="shX" class="pri">Kapat</button></div>`,()=>next());
+ openPanel(`<h2>${title} <small>Kese: ${COIN}${purse} sikke${mod(ST.kar)>0?' · Karizma indirimi':''}</small></h2><div class="items">${list.map(k=>`<div class="it"><span><b>${ITEMS[k].n}</b> · ${COIN}${price(k)} sikke<small>${ITEMS[k].d}${INV[k]?' · Çantada '+INV[k]:''}</small></span><button data-b="${k}" ${purse<price(k)?'disabled':''}>Satın al</button></div>`).join('')}</div><div class="btns"><button id="shX" class="pri">Kapat</button></div>`,()=>next());
  panel.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;if(purse<price(k))return;purse-=price(k);setPurse();INV[k]=(INV[k]||0)+1;sfx('ok');shopPanel(title,list)});
  $('shX').onclick=closePanel;
 }
@@ -1272,7 +1290,7 @@ Object.assign(talks,{
  peddler:()=>[...rot('ped',[['Gezgin satıcı',"Oldtown'dan Honeyholt'a, Honeyholt'tan Oldtown'a. Ekmek, ot, bal. Ne lazım?"],['Gezgin satıcı',"Yol uzun, haydut çok. Karnı tok olan daha iyi dövüşür."],['Gezgin satıcı',"Kuleye gidiyorsan ot al. Sonra bana teşekkür edersin."]]),()=>{shopPanel();return 'wait'}],
  yolcu:()=>Q.yolcu===0?[['Yolcu',"Yedi aşkına, sen Honeyholt'tan mısın? Yıkık kuledeki haydutlar kesemi aldı. İçinde bütün yılın kazancı vardı."],D_("Kuleye ben bakarım."),['Yolcu',"Reisleri iri biri, baltası var. Dikkat et. Geri getirirsen seni ödüllendiririm."],()=>{Q.yolcu=1;toast('Yeni görev: Yolcunun kesesi')}]
   :Q.yolcu===1?[['Yolcu',"Kuze, kuzeydeki yıkık kulede. Lütfen acele et."]]
-  :Q.yolcu===2?[N("Keseyi uzatıyorsun. Yolcunun gözleri doluyor."),['Yolcu',"Bütün yılın emeği... Al, bunlar senin hakkın. Yedi seni korusun."],()=>{delete INV.kese;Q.yolcu=3;purse+=15;setPurse();INV.ot=(INV.ot||0)+2;toast('+15 yıldız, Şifalı ot x2');gainXp(40)}]
+  :Q.yolcu===2?[N("Keseyi uzatıyorsun. Yolcunun gözleri doluyor."),['Yolcu',"Bütün yılın emeği... Al, bunlar senin hakkın. Yedi seni korusun."],()=>{delete INV.kese;Q.yolcu=3;purse+=15;setPurse();INV.ot=(INV.ot||0)+2;toast('+15 sikke, Şifalı ot x2');gainXp(40)}]
   :rot('yolcu3',[['Yolcu',"Oldtown'a varınca adını herkese anlatacağım."],['Yolcu',"Bir gün şövalye olursan, sancağını görmek isterim."]]),
  coban:()=>rot('coban',[['Çoban',"Buyrun? Koyunlarımı korkutma, yeter."],['Çoban',"Yaban domuzları geceleri tarlaları eşeliyor. Gündüz de yola çıkıyorlar artık."],['Çoban',"Kıyıdaki mağaraya kaçakçılar girip çıkıyor. Ben görmedim, sen de duymadın."],['Çoban',"Lord Beesbury'nin arıları bile bu kadar çalışmaz, bende değil."]])
 });
@@ -1291,7 +1309,7 @@ const SIGNTXT={'yol:29,9':"Tabela: Batıda Oldtown. Doğuda Honeyholt.",'yol:7,1
  return oldI();
 }}
 function openChest(x,y){const key=area+':'+x+','+y,L=CHESTS[key]||[];CLEARED.add('chest:'+key);map[y]=map[y].slice(0,x)+'&'+map[y].slice(x+1);sfx('ok');
- const lines=[N("Sandığı açıyorsun.")];for(const [k,n] of L){if(k==='gold'){purse+=n;setPurse();lines.push(N(n+' gümüş yıldız buldun.'))}else{INV[k]=(INV[k]||0)+n;lines.push(N(ITEMS[k].n+(n>1?' x'+n:'')+' buldun.'))}}
+ const lines=[N("Sandığı açıyorsun.")];for(const [k,n] of L){if(k==='gold'){purse+=n;setPurse();lines.push(N(n+' sikke buldun.'))}else{INV[k]=(INV[k]||0)+n;lines.push(N(ITEMS[k].n+(n>1?' x'+n:'')+' buldun.'))}}
  lines.push(()=>{gainXp(10)});say(lines)}
 // ---------- first training, sleep, late morning ----------
 function sleepNight(){say([N("Kasap evinin dar merdiveninden çıkıyorsun. Kolların kurşun gibi. Garrett aşağıda bıçak biliyor."),N("Yatağa düşer düşmez uyuyorsun."),()=>{fadeTo=()=>{setClock(clock.day+1,9);placePl(3,15,'down');talimS=2;setGoal("KOŞ! Talim sahası: Ser Alyn")};pendingNext=true;return 'wait'},N("Gözlerini açıyorsun. Pencereden giren ışık fazla parlak. Güneş çoktan doğmuş."),D_("Yedi cehennem! Talime geç kaldım!"),['Garrett',"Ser Alyn'in sabrı benim bıçağım kadar kısadır, oğlum. Koş!"]])}
@@ -1375,7 +1393,7 @@ function afterRound(){
  const b=battle;if(!b)return;
  if(b.fled){b.f.stun=3;endBattle();return}
  if(b.hp<=0){const F=b.F,gd=ri(F.gold[0],F.gold[1]);const q=[()=>{b.dead=performance.now();sfx('ok')},N(F.n+' yere düştü!')];
-  if(gd)q.push(N(gd+' gümüş yıldız buldun.'),()=>{purse+=gd;setPurse()});
+  if(gd)q.push(N(gd+' sikke buldun.'),()=>{purse+=gd;setPurse()});
   if(F.drop)q.push(N(ITEMS[F.drop].n+' buldun.'),()=>{INV[F.drop]=1;if(F.drop==='kese')Q.yolcu=2});
   q.push(()=>{gainXp(F.xp)});
   say(q,()=>{if(b.f.u)CLEARED.add(b.f.u);foes=foes.filter(o=>o!==b.f);endBattle()});return}
@@ -1384,7 +1402,7 @@ function afterRound(){
 }
 function endBattle(){hideBMenu();battle=null;mode='town';play(AREAS[area].song);renderStats();saveGame(false)}
 function defeat(){hideBMenu();battle=null;fadeTo=()=>{mode='town';setupArea('town');placePl(19,3,'down');hp=Math.ceil(maxHp()/2);const lost=Math.min(purse,5);purse-=lost;setPurse();renderStats();
- setTimeout(()=>say([N('Sept\'in basamaklarında uyanıyorsun. Başın zonkluyor.'),['Septon',"Bir çoban seni yol kenarında bulup buraya getirdi. Ana merhametlidir, evlat. Ama yol değildir."],N(lost?'Kesen hafiflemiş: '+lost+' yıldız eksik.':'Kesen zaten boştu.')]),500)}}
+ setTimeout(()=>say([N('Sept\'in basamaklarında uyanıyorsun. Başın zonkluyor.'),['Septon',"Bir çoban seni yol kenarında bulup buraya getirdi. Ana merhametlidir, evlat. Ama yol değildir."],N(lost?'Kesen hafiflemiş: '+lost+' sikke eksik.':'Kesen zaten boştu.')]),500)}}
 function drawBattle(t){
  const b=battle;if(!b){drawEnd(t);return}const now=performance.now();
  const sx=fx.shake>0?Math.round((Math.random()-.5)*5*fx.shake):0;fx.shake=Math.max(0,fx.shake-.06);g.save();g.translate(sx,0);
@@ -1408,7 +1426,7 @@ function drawBattle(t){
 // ---------- buttons, keys ----------
 $('invbtn').onclick=()=>{if(panelOn()&&!panel.dataset.x)closePanel();else invPanel()};
 $('savebtn').onclick=()=>{if(mode==='title')return;saveGame(true)};
-addEventListener('keydown',e=>{const tab=e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey;if(tab){const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(mode==='title'||(panelOn()&&panel.dataset.x))return;e.preventDefault()}if((tab||e.key==='e'||e.key==='E')&&!e.repeat){if(panelOn()&&!panel.dataset.x)closePanel();else if(!panelOn())invPanel()}});
+addEventListener('keydown',e=>{const tab=e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey;if(tab){const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(mode==='title'||(panelOn()&&panel.dataset.x))return;e.preventDefault()}if(tab&&!e.repeat){if(panelOn()&&!panel.dataset.x)closePanel();else if(!panelOn())invPanel()}});
 // story XP + autosave tick
 setInterval(()=>{if(mode==='title'||mode==='end')return;if(stepQ>lastQ){const d=stepQ-lastQ;lastQ=stepQ;gainXp(15*d);if(canSave())saveGame(false)}},500);
 
@@ -1513,7 +1531,7 @@ function maybeEncounter(){
  say([N("Karanlıktan kapüşonlu biri çıkıyor. Elinde kısa bir kılıç parlıyor."),['Şüpheli tip',"Kese, iri oğlan. Sessizce ver, kimse kanamasın."]],()=>{
   bmenu.innerHTML=`<button data-c="pay" class="pri">Kese ver (5)</button><button data-c="talk">İkna et</button><button data-c="fight" style="grid-column:1/-1">Kılıç çek</button>`;bmenu.classList.add('on');setTimeout(()=>bmenu.querySelector('button').focus(),20);
   bmenu.querySelectorAll('button').forEach(b=>b.onclick=()=>{hideBMenu();const c=b.dataset.c;const gone=()=>{foes=foes.filter(o=>o!==f);encOn=false};
-   if(c==='pay'){const l=Math.min(5,purse);say([N(l?'Keseden '+l+' yıldız sayıp uzatıyorsun.':'Kesen boş. Adam sövüp tükürüyor.'),['Şüpheli tip',"Akıllı çocuk. Bu gece beni görmedin."],()=>{purse-=l;setPurse();gone()}])}
+   if(c==='pay'){const l=Math.min(5,purse);say([N(l?'Keseden '+l+' sikke sayıp uzatıyorsun.':'Kesen boş. Adam sövüp tükürüyor.'),['Şüpheli tip',"Akıllı çocuk. Bu gece beni görmedin."],()=>{purse-=l;setPurse();gone()}])}
    else if(c==='talk'){const r=ri(1,20),m=mod(ST.kar),ok=r+m>=13;say([D_("Bu boyda birine kılıç çekmeden önce iki kere düşün. Ser Alyn'in öğrencisiyim."),dice({l:'İkna · Karizma',r,m,dc:13,ok}),...(ok?[['Şüpheli tip',"...Yanlış adamı seçtim. Yedi seni görsün, ben görmeyeyim."],N("Gölgelere geri çekiliyor."),()=>{gone();gainXp(15)}]:[['Şüpheli tip',"Laf çok. Kılıç az."]])],()=>{if(!ok){encOn=false;f.stun=0;_sb(f)}})}
    else{encOn=false;_sb(f)}})
  });
@@ -1589,8 +1607,8 @@ Object.assign(talks,{
  garrettH:()=>[['Garrett',"Gece oldu. Yat, sabah dükkân erken açılır."]]
 });
 // branch 1 entry: Ser Alyn / board
-{const oA=talks.alyn;talks.alyn=()=>stepQ===0&&!PATH.b1?[['Ser Alyn',"Garrett'in oğlu. Sahaya bakıp duruyorsun. Kılıç mı öğrenmek istiyorsun?"],D_("Şövalye olmak istiyorum, ser."),['Ser Alyn',"Hasat Bayramı'nda halk dövüşü var. Ödül 5 gümüş geyik, üstüne bir lordun yanında yer. Kayıt iki gümüş yıldız."],['Ser Alyn',"Kendini göstermek istiyorsan oradan başla. Ama aç karınla ve kemersiz dövüşülmez."],D_("Önce pazardan güzel bir yemek. Sonra ekipman."),()=>{PATH.b1=1;setGoal('Pazar: şişçiden yemek al')}]:oA()}
-{const oS=talks.skewer;talks.skewer=()=>stepQ===0&&!PATH.b1?rot('sk0',[[N("Şişçinin ocağında et cızırdıyor."),['Şişçi',"Koyun şişi 5 peni. Al ya da yol ver, sıra var."]],[['Şişçi',"Garrett'in oğlu! Babanın etinden daha iyisini bulamam, söyle ona."]]]):oS()}
+{const oA=talks.alyn;talks.alyn=()=>stepQ===0&&!PATH.b1?[['Ser Alyn',"Garrett'in oğlu. Sahaya bakıp duruyorsun. Kılıç mı öğrenmek istiyorsun?"],D_("Şövalye olmak istiyorum, ser."),['Ser Alyn',"Hasat Bayramı'nda halk dövüşü var. Ödül 35 sikke, üstüne bir lordun yanında yer. Kayıt iki sikke."],['Ser Alyn',"Kendini göstermek istiyorsan oradan başla. Ama aç karınla ve kemersiz dövüşülmez."],D_("Önce pazardan güzel bir yemek. Sonra ekipman."),()=>{PATH.b1=1;setGoal('Pazar: şişçiden yemek al')}]:oA()}
+{const oS=talks.skewer;talks.skewer=()=>stepQ===0&&!PATH.b1?rot('sk0',[[N("Şişçinin ocağında et cızırdıyor."),['Şişçi',"Koyun şişi 5 sikke. Al ya da yol ver, sıra var."]],[['Şişçi',"Garrett'in oğlu! Babanın etinden daha iyisini bulamam, söyle ona."]]]):oS()}
 // branch 2: butcher's apprentice
 const ETC={baker:'Fırıncı kadın',septon:'Septon',old:'Yaşlı şövalye'};
 {const oG=talks.garrett;talks.garrett=()=>{
@@ -1598,7 +1616,7 @@ const ETC={baker:'Fırıncı kadın',septon:'Septon',old:'Yaşlı şövalye'};
  if(stepQ<4){
   if(PATH.b2===0)return [['Garrett',"Geldin demek. Aklın başına geldi."],['Garrett',"Üç paket et var. Fırıncı kadına, Septon'a ve meydandaki yaşlı şövalyeye. Parayı peşin aldım, sen sadece teslim et. Yolda yeme."],()=>{PATH.b2=1;PATH.et=[];INV.et=3;toast('Eşya: Et paketi x3');setGoal('Et paketlerini dağıt: 0/3')}];
   if(PATH.b2===1)return [['Garrett',"Paketler bitmeden dönme."]];
-  if(PATH.b2===2)return [['Garrett',"Hepsi teslim mi? Güzel. Al, bu da senin payın."],()=>{purse+=6;setPurse();toast('+6 yıldız');gainXp(20)},['Garrett',"Hisarın kâhyası bu hafta et istemiş. Bu sefer defteri sen götür, hesabı sen yap. Lordun adamlarına kasabın oğlu olduğunu göster."],()=>{PATH.b2=3;INV.defter=1;toast('Eşya: Hesap defteri');setGoal('Hisar: kâhyaya et ve defter götür')}];
+  if(PATH.b2===2)return [['Garrett',"Hepsi teslim mi? Güzel. Al, bu da senin payın."],()=>{purse+=6;setPurse();toast('+6 sikke');gainXp(20)},['Garrett',"Hisarın kâhyası bu hafta et istemiş. Bu sefer defteri sen götür, hesabı sen yap. Lordun adamlarına kasabın oğlu olduğunu göster."],()=>{PATH.b2=3;INV.defter=1;toast('Eşya: Hesap defteri');setGoal('Hisar: kâhyaya et ve defter götür')}];
   if(PATH.b2===3)return [['Garrett',"Kâhya bekletilmez. Hisara."]];
  }
  return oG();
@@ -1608,8 +1626,8 @@ for(const id of Object.keys(ETC)){const o=talks[id];talks[id]=()=>{if(PATH.b2===
 {const oB=talks.bguard1;talks.bguard1=()=>{if(area==='town'&&PATH.b3===0&&(CLEARED.has('ku-boss')||CLEARED.has('mg-boss'))&&stepQ<5)return [['Hisar muhafızı',CLEARED.has('ku-boss')?"Kuledeki haydut reisini sen mi indirdin? Çobanlar bütün kasabaya anlattı.":"Mağaradaki kaçakçıları sen mi dağıttın? Rıhtımcılar bütün kasabaya anlattı."],['Hisar muhafızı',"Hane şövalyesi seni görmek istiyor. Geç, kapı açık."],()=>{PATH.b3=1;setGoal('Hisar: hane şövalyesi')}];return oB()}}
 {const oH=talks.hknight;talks.hknight=()=>PATH.b3===1?[['Hane şövalyesi',"Demek o sensin. Kasap oğlu, ha. Kılıcı nereden öğrendin?"],D_("Yollardan, ser. Ve inattan."),['Hane şövalyesi',"İnat iyi. Lord Beesbury'nin kâhyası güvenilir kol arıyor. Ona git, benden selam söyle."],()=>{PATH.b3=2;setGoal('Hisar: kâhyaya git')}]:oH()}
 {const oSt=talks.steward;talks.steward=()=>{
- const offer=alt=>[['Kâhya',"Tesadüf. Lord Hightower'ın kuzenlerinden Leydi Marwyn, Oldtown'a dönüyor. Eskortta biri hasta düştü."],['Kâhya',alt==='b2'?"Yük adamı ve aşçı lazım. Kılıç tutabilen biri olursa daha iyi. Önden bir geyik, Oldtown'da iki geyik daha.":"Sağlam bir kol lazım. Önden bir geyik, Oldtown'da iki geyik daha. Kısa kılıcı çavuş verecek."],D_("Kabul ediyorum."),['Kâhya',"Yarın şafakta ahırda ol. Çavuş seni bekliyor. Gitmeden ailene veda et."],()=>{PATH.alt=alt;purse+=10;setPurse();lastQ=11;stepQ=11;alynDone=true;delete INV.defter;tintTown=['#c96f9e',.16];gainXp(60);setGoal('Veda: Garrett')}];
- if(PATH.b2===3&&stepQ<5){const r=ri(1,20),m=mod(ST.zih),ok=r+m>=12;return [N("Kâhya avludaki masasında. Paketleri ve defteri önüne koyuyorsun."),['Kâhya',"Garrett'in oğlu. Hesabı sen mi yaptın? Bakalım."],dice({l:'Hesap · Zihin',r,m,dc:12,ok}),ok?['Kâhya',"Kuruşu kuruşuna. Babandan iyi hesap tutuyorsun, bunu ona söyleme."]:['Kâhya',"Bir yerde iki peni kaymış ama düzeltince dürüstçe söyledin. Bu da bir şeydir."],...offer('b2')]}
+ const offer=alt=>[['Kâhya',"Tesadüf. Lord Hightower'ın kuzenlerinden Leydi Marwyn, Oldtown'a dönüyor. Eskortta biri hasta düştü."],['Kâhya',alt==='b2'?"Yük adamı ve aşçı lazım. Kılıç tutabilen biri olursa daha iyi. Önden yedi sikke, Oldtown'da on dört sikke daha.":"Sağlam bir kol lazım. Önden yedi sikke, Oldtown'da on dört sikke daha. Kısa kılıcı çavuş verecek."],D_("Kabul ediyorum."),['Kâhya',"Yarın şafakta ahırda ol. Çavuş seni bekliyor. Gitmeden ailene veda et."],()=>{PATH.alt=alt;purse+=10;setPurse();lastQ=11;stepQ=11;alynDone=true;delete INV.defter;tintTown=['#c96f9e',.16];gainXp(60);setGoal('Veda: Garrett')}];
+ if(PATH.b2===3&&stepQ<5){const r=ri(1,20),m=mod(ST.zih),ok=r+m>=12;return [N("Kâhya avludaki masasında. Paketleri ve defteri önüne koyuyorsun."),['Kâhya',"Garrett'in oğlu. Hesabı sen mi yaptın? Bakalım."],dice({l:'Hesap · Zihin',r,m,dc:12,ok}),ok?['Kâhya',"Kuruşu kuruşuna. Babandan iyi hesap tutuyorsun, bunu ona söyleme."]:['Kâhya',"Bir yerde iki sikke kaymış ama düzeltince dürüstçe söyledin. Bu da bir şeydir."],...offer('b2')]}
  if(PATH.b3===2&&stepQ<5)return [N("Kâhya mum ışığında kâğıtlarını düzenliyor."),['Kâhya',"Hane şövalyesi senden söz etti. Haydut avcısı kasap oğlu."],...offer('b3')];
  return oSt()}}
 // news bubbles
@@ -1741,7 +1759,7 @@ const RL={
  ic_r6:[["Kocam rıhtımda. Çocuklar sokakta. Ben de nihayet biraz sessizlik buldum. Sen bozma."],["Oldtown gemileri bu hafta üç kez geldi. Kocam yorgun, kesesi dolu."]],
  ic_r7:[["Gel otur evladım. Benim gençliğimde Kral Aegon'un ejderhası buradan geçmiş, derlerdi. Hiç görmedim ama."],["Sen kasabın oğlusun. Annen kızken bu evde yün eğirirdi, bilir misin?"]],
  ic_r8:[["Kedi sana bakıp esniyor."],["Kedi ayaklarına sürtünüp mırlıyor. Ev sahibi dışarıda."]],
- ic_meyh:[["Bal Arısı'na hoş geldin! Bira iki yıldız, güveç beş. Borç yok."],["Ozan bu gece yine Rhoyne şarkısını söyleyecek. Kulaklarını hazırla."],["Kervanlar yollarda soyuluyor diyorlar. Eskort işi bol olur bu yaz."]],
+ ic_meyh:[["Bal Arısı'na hoş geldin! Bira iki sikke, güveç beş. Borç yok."],["Ozan bu gece yine Rhoyne şarkısını söyleyecek. Kulaklarını hazırla."],["Kervanlar yollarda soyuluyor diyorlar. Eskort işi bol olur bu yaz."]],
  ic_ayyas:[["Şövalye mi? Hık. Ben de şövalyeydim. Bir rüyada."],["Sana bir sır vereyim: kuledeki haydutların reisi soldan saldırınca sağını açık bırakır. Hık."],["Bir bira ısmarla, sana Lord Beesbury'nin baldızının sırrını anlatayım."]],
  ic_ozan:[["Ejderhaların gölgesi çoktan geçti, ama şarkıları kaldı. Bir kasap oğlunun şarkısını kim yazar, merak ediyorum."],["Oldtown'da Citadel'in kulesi bulutlara değer. Gidersen bir şarkı da benden götür."]],
  ic_kalfa:[["Usta Orrin dışarıda. Bir şey almak istersen bana söyle, fiyatı o koydu."],["Bu kılıcı üç gecede dövdüm. Usta 'fena değil' dedi. Hayatımın övgüsü."]],
@@ -1856,13 +1874,13 @@ invPanel=function(){
  const cells=bagCells(),c=cells[invSel],it=c&&ITEMS[c[0]];
  const ql=[Q.yolcu===1?'Yolcunun kesesini kuledeki haydutlardan geri al.':'',Q.yolcu===2?'Keseyi yoldaki yolcuya götür.':'',...pathHints()].filter(Boolean);
  openPanel(`<h2>${esc(LOOK.name)} <small>Seviye ${lvl} · Tecrübe ${xp}/${need(lvl)}</small></h2><p class="note">${calText()}</p>
- <div class="two"><div><h3>Statlar ${pts?`<small class="hl">${pts} puan dağıt</small>`:''}</h3><div class="sts">${STK.map(k=>`<div><span>${STN[k]}</span><b>${ST[k]}</b>${pts?`<button data-p="${k}" aria-label="${STN[k]} artır">+</button>`:''}<em>${mod(ST[k])>=0?'+':''}${mod(ST[k])}</em></div>`).join('')}<div><span>Kılıç</span><b>${ST.kil}</b></div></div>
- <p class="note">Can ${Math.round(hp)}/${maxHp()} · Saldırı +${atkB()} · Zırh ${pAC()} · Kese ${COIN}${purse}</p>
- <h3>Ekipman</h3>${eqRow('silah','Silah')}${eqRow('govde','Gövde')}${eqRow('zirh','Zırh')}</div>
- <div><h3>Çanta <small>${cells.length}/${BAGN}</small></h3>${gridHTML(invSel)}
+ <div class="two"><div><h3>Çanta <small>${cells.length}/${BAGN}</small></h3>${gridHTML(invSel)}
  <div class="det">${it?`<b>${it.n}</b>${c[1]>1?' x'+c[1]:''}<small>${it.d}</small><div class="btns">${it.slot?`<button data-e="${c[0]}">Kuşan</button>`:''}${it.heal?`<button data-h="${c[0]}">Kullan</button>`:''}<button data-dr="${c[0]}">Bırak</button></div>`:'<small>Bir eşyaya dokun.</small>'}</div>
  ${questItems().length?`<h3>Görev eşyaları</h3><div class="qrow">${questItems().map(k=>`<span title="${ITEMS[k].d}"><img src="${icon(k)}" alt="">${ITEMS[k].n}${INV[k]>1?' x'+INV[k]:''}</span>`).join('')}</div>`:''}
- ${ql.length?`<h3>Görevler</h3>${ql.map(q=>`<p class="note">• ${q}</p>`).join('')}`:''}</div></div>
+ ${ql.length?`<h3>Görevler</h3>${ql.map(q=>`<p class="note">• ${q}</p>`).join('')}`:''}</div>
+ <div><h3>Statlar ${pts?`<small class="hl">${pts} puan dağıt</small>`:''}</h3><div class="sts">${STK.map(k=>`<div><span>${STN[k]}</span><b>${ST[k]}</b>${pts?`<button data-p="${k}" aria-label="${STN[k]} artır">+</button>`:''}<em>${mod(ST[k])>=0?'+':''}${mod(ST[k])}</em></div>`).join('')}<div><span>Kılıç</span><b>${ST.kil}</b></div></div>
+ <p class="note">Can ${Math.round(hp)}/${maxHp()} · Saldırı +${atkB()} · Zırh ${pAC()} · Kese ${COIN}${purse}</p>
+ <h3>Ekipman</h3>${eqRow('silah','Silah')}${eqRow('govde','Gövde')}${eqRow('zirh','Zırh')}</div></div>
  <div class="btns"><button id="ivS">Kaydet</button><button id="ivK">Kayıt kodu</button><button id="ivX" class="pri">Kapat</button></div>`);
  panel.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{invSel=+b.dataset.cell;invPanel();const f=panel.querySelector(`[data-cell="${invSel}"]`);if(f)f.focus()});
  panel.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(pts<=0)return;ST[b.dataset.p]++;pts--;if(b.dataset.p==='day')hp=Math.min(maxHp(),hp+4);renderStats();invPanel()});
@@ -1879,17 +1897,17 @@ const wants=(id,k)=>{const w=prof(id).w;return w==='*'||w.includes(CAT[k])};
 function tradePanel(id,onClose){
  panel.dataset.x='';const P=prof(id),nm=(people[id]&&people[id].name)||NAMES[id]||'Satıcı';
  const cells=bagCells(),c=cells[trSel],k=c&&c[0];
- const stock=P.s.map(s=>`<div class="it"><img class="ic" src="${icon(s)}" alt=""><span><b>${ITEMS[s].n}</b> · ${COIN}${price(s)} yıldız<small>${ITEMS[s].d}</small></span><button data-b="${s}" ${purse<price(s)||!roomFor(s)?'disabled':''}>Al</button></div>`).join('')||'<p class="note">Satacak bir şeyi yok.</p>';
+ const stock=P.s.map(s=>`<div class="it"><img class="ic" src="${icon(s)}" alt=""><span><b>${ITEMS[s].n}</b> · ${COIN}${price(s)} sikke<small>${ITEMS[s].d}</small></span><button data-b="${s}" ${purse<price(s)||!roomFor(s)?'disabled':''}>Al</button></div>`).join('')||'<p class="note">Satacak bir şeyi yok.</p>';
  let sell='<small>Satmak için çantandan bir eşya seç.</small>';
- if(k){const ok=wants(id,k);sell=`<b>${ITEMS[k].n}</b><small>${ok?'Teklif: '+COIN+sellPrice(k)+' yıldız':nm+' bunu istemiyor.'}</small><div class="btns"><button data-s="${k}" class="pri">${ok?'Sat ('+sellPrice(k)+')':trPend===k?'Yine de bedava ver':'Sat'}</button></div>`}
- openPanel(`<h2>${esc(nm)} <small>Kese: ${COIN}${purse} yıldız</small></h2>${trMsg?`<p class="say">“${esc(trMsg)}”</p>`:''}
+ if(k){const ok=wants(id,k);sell=`<b>${ITEMS[k].n}</b><small>${ok?'Teklif: '+COIN+sellPrice(k)+' sikke':nm+' bunu istemiyor.'}</small><div class="btns"><button data-s="${k}" class="pri">${ok?'Sat ('+sellPrice(k)+')':trPend===k?'Yine de bedava ver':'Sat'}</button></div>`}
+ openPanel(`<h2>${esc(nm)} <small>Kese: ${COIN}${purse} sikke</small></h2>${trMsg?`<p class="say">“${esc(trMsg)}”</p>`:''}
  <div class="two"><div><h3>Satıyor</h3><div class="items">${stock}</div></div><div><h3>Çantan <small>${cells.length}/${BAGN}</small></h3>${gridHTML(trSel)}<div class="det">${sell}</div></div></div>
  <div class="btns"><button id="trX" class="pri">Bitir</button></div>`,()=>{trSel=-1;trMsg='';trPend=null;if(onClose)onClose()});
  panel.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{trSel=+b.dataset.cell;trPend=null;trMsg='';tradePanel(id,onClose);const f=panel.querySelector('[data-s]');if(f)f.focus()});
  panel.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const s=b.dataset.b;if(purse<price(s)||!roomFor(s))return;purse-=price(s);setPurse();INV[s]=(INV[s]||0)+1;sfx('ok');trMsg=rot('trb',["Güle güle kullan.","İyi seçim.","Yedi bereket versin."])[0];tradePanel(id,onClose)});
  panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;const ok=wants(id,s);
   if(!ok&&trPend!==s){trPend=s;trMsg=ITEMS[s].n+' mi? Alırım ama bedavaya.';return tradePanel(id,onClose)}
-  INV[s]--;if(!INV[s])delete INV[s];if(ok){const p=sellPrice(s);purse+=p;setPurse();trMsg='Anlaştık, '+p+' yıldız.'}else trMsg='Peki, bedavaya alıyorum. Sağ ol.';sfx('ok');trSel=-1;trPend=null;tradePanel(id,onClose)});
+  INV[s]--;if(!INV[s])delete INV[s];if(ok){const p=sellPrice(s);purse+=p;setPurse();trMsg='Anlaştık, '+p+' sikke.'}else trMsg='Peki, bedavaya alıyorum. Sağ ol.';sfx('ok');trSel=-1;trPend=null;tradePanel(id,onClose)});
  $('trX').onclick=closePanel;
 }
 // offer trade after a conversation that did not move the story
@@ -1931,13 +1949,13 @@ function drawEnd(t){
  g.font='12px "Press Start 2P", monospace';g.fillStyle='#f4b3c2';g.fillText('BÖLÜM 1 SONU',W/2+1,51);g.fillStyle='#6b5a8e';g.fillText('BÖLÜM 1 SONU',W/2,50);
  g.drawImage(dunkImg('down',0),W/2-40,78);g.drawImage(people.teo.img,W/2-16,78);g.drawImage(people.brann.img,W/2+8,78);g.drawImage(people.marwyn.img,W/2+32,78);
  g.font='8px "Press Start 2P", monospace';g.fillStyle='#6b5a8e';g.fillText("HONEYHOLT'TAN OLDTOWN'A",W/2,118);
- g.fillText('KESE: '+purse+' YILDIZ',W/2,134);
+ g.fillText('KESE: '+purse+' SIKKE',W/2,134);
  g.fillText('SIRADA: BÖLÜM 2',W/2,150);
  if(Math.floor(t/550)%2===0){g.fillStyle='#e06f90';g.fillText('BAŞTAN OYNA: A',W/2,166)}
 }
 function startGame(){
  fadeTo=()=>{mode='town';area='town';map=town;actors=townActors.map(a=>({...a}));rollJeyne(actors,JR_TOWN);play('market');setPurse();
-  setTimeout(()=>say([N("Honeyholt. Reach'in güneybatısında bal, şarap ve tuz kokan bir kasaba."),N("İki haftadır sabah koşu, öğlen iş, akşam Ser Alyn'in talimi. Hasat Bayramı'na bir hafta kaldı."),['Ser Alyn',"Hasat Bayramı'nda halk dövüşü var. Ödül 5 gümüş geyik, üstüne bir lordun yanında yer. Kayıt iki gümüş yıldız."],['Ser Alyn',"Düzenli geliyorsun, bu nadir. Ama düzenli gelmek, kazanmak demek değil."],['Dunk',"Önce pazardan güzel bir yemek. Sonra ekipman."]],()=>setGoal('Pazar: şişçiden yemek al')),500)};
+  setTimeout(()=>say([N("Honeyholt. Reach'in güneybatısında bal, şarap ve tuz kokan bir kasaba."),N("İki haftadır sabah koşu, öğlen iş, akşam Ser Alyn'in talimi. Hasat Bayramı'na bir hafta kaldı."),['Ser Alyn',"Hasat Bayramı'nda halk dövüşü var. Ödül 35 sikke, üstüne bir lordun yanında yer. Kayıt iki sikke."],['Ser Alyn',"Düzenli geliyorsun, bu nadir. Ama düzenli gelmek, kazanmak demek değil."],['Dunk',"Önce pazardan güzel bir yemek. Sonra ekipman."]],()=>setGoal('Pazar: şişçiden yemek al')),500)};
  play('title');
 }
 function restart(){fadeTo=()=>{mode='title';resetRPG();townSaved=null;hideBMenu();purse=33;stepQ=0;pl.tx=12;pl.ty=5;pl.x=12*T;pl.y=5*T;pl.dir='down';fx.barrel=false;fx.opp=null;caption='';diceS=null;mapS=null;hp=100;area='town';regionAt='honeyholt';Object.assign(ST,{cev:10,kil:'1,5'});tc={};sack=0;kidsDone=false;dogFollow=false;tintTown=null;chicks=[];caught=0;alynDone=false;garrettDone=false;cut=null;setGoal('');setPurse()}}

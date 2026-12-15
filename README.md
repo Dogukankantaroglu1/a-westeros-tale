@@ -8,9 +8,9 @@ Pastel 8-bit tarayıcı RPG'si. Honeyholt'ta bir kasap çırağının şövalye 
 GitHub Pages ile yayınlamak için: Settings → Pages → Branch: `main`, klasör: `/ (root)`.
 
 ## Kontroller
-- Ok tuşları / WASD: yürü
+- Ok tuşları / WASD: yürü (dokunmatik ekranlarda yön tuşları görünür)
 - Boşluk / Enter: konuş, etkileşim
-- Tab (ya da E): çanta · T: ticaret · M: harita · F: tam ekran
+- Tab: çanta · T: ticaret · M: harita · F: tam ekran
 
 Kayıtlar tarayıcının localStorage'ında tutulur; ayrıca kayıt kodu kopyalanabilir.
 
