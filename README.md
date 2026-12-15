@@ -10,7 +10,7 @@ GitHub Pages ile yayınlamak için: Settings → Pages → Branch: `main`, klas�
 ## Kontroller
 - Ok tuşları / WASD: yürü
 - Boşluk / Enter: konuş, etkileşim
-- E: çanta · T: ticaret · M: harita · F: tam ekran
+- Tab (ya da E): çanta · T: ticaret · M: harita · F: tam ekran
 
 Kayıtlar tarayıcının localStorage'ında tutulur; ayrıca kayıt kodu kopyalanabilir.
 

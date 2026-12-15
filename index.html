@@ -90,11 +90,11 @@ body.fs .pads{display:contents}body.fs .dpad{grid-column:1;grid-row:1/3}body.fs 
    <button data-k="left" aria-label="Sol">◀</button><span></span><button data-k="right" aria-label="Sağ">▶</button>
    <span></span><button data-k="down" aria-label="Aşağı">▼</button><span></span>
   </div>
-  <div class="tools"><button id="mapbtn">Harita (M)</button><button id="invbtn">Çanta (E)</button><button id="savebtn">Kaydet</button><button id="mute">Müzik: açık</button><button id="fsbtn">Tam ekran (F)</button></div>
+  <div class="tools"><button id="mapbtn">Harita (M)</button><button id="invbtn">Çanta (Tab)</button><button id="savebtn">Kaydet</button><button id="mute">Müzik: açık</button><button id="fsbtn">Tam ekran (F)</button></div>
   <div class="ab"><button id="abtn" aria-label="A: konuş ve devam et">A</button></div>
  </div>
 </div>
-<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk, Enter ya da A. Tam ekran için F.</p>
+<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk, Enter ya da A. Çanta için Tab, tam ekran için F.</p>
 
 <script>
 {
@@ -1408,7 +1408,7 @@ function drawBattle(t){
 // ---------- buttons, keys ----------
 $('invbtn').onclick=()=>{if(panelOn()&&!panel.dataset.x)closePanel();else invPanel()};
 $('savebtn').onclick=()=>{if(mode==='title')return;saveGame(true)};
-addEventListener('keydown',e=>{if((e.key==='e'||e.key==='E')&&!e.repeat){if(panelOn()&&!panel.dataset.x)closePanel();else if(!panelOn())invPanel()}});
+addEventListener('keydown',e=>{const tab=e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey;if(tab){const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(mode==='title'||(panelOn()&&panel.dataset.x))return;e.preventDefault()}if((tab||e.key==='e'||e.key==='E')&&!e.repeat){if(panelOn()&&!panel.dataset.x)closePanel();else if(!panelOn())invPanel()}});
 // story XP + autosave tick
 setInterval(()=>{if(mode==='title'||mode==='end')return;if(stepQ>lastQ){const d=stepQ-lastQ;lastQ=stepQ;gainXp(15*d);if(canSave())saveGame(false)}},500);
 
