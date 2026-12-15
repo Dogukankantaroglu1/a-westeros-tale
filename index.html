@@ -107,11 +107,11 @@ body.touch .shell{max-width:min(100%,calc((100dvh - 290px)*4/3))}body.touch.fs .
    <button data-k="left" aria-label="Sol">◀</button><span></span><button data-k="right" aria-label="Sağ">▶</button>
    <span></span><button data-k="down" aria-label="Aşağı">▼</button><span></span>
   </div>
-  <div class="tools"><button id="mapbtn">Harita (M)</button><button id="invbtn">Çanta (Tab)</button><button id="savebtn">Kaydet</button><button id="mute">Müzik: açık</button><button id="fsbtn">Tam ekran (F)</button></div>
+  <div class="tools"><button id="locbtn">Yerel harita (L)</button><button id="mapbtn">Dünya haritası (M)</button><button id="invbtn">Çanta (Tab)</button><button id="savebtn">Kaydet</button><button id="mute">Müzik: açık</button><button id="fsbtn">Tam ekran (F)</button></div>
   <div class="ab"><button id="abtn" aria-label="A: konuş ve devam et">A</button></div>
  </div>
 </div>
-<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk ya da Enter. Çanta için Tab, tam ekran için F.</p>
+<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk ya da Enter. Yerel harita L, dünya haritası M, çanta Tab, tam ekran F.</p>
 
 <script>
 {
@@ -334,6 +334,7 @@ function press(){
  if(mode!=='battle'&&bmenuOn()){const a=document.activeElement;(a&&bmenu.contains(a)?a:bmenu.querySelector('button')).click();return}
  if(mode==='title'){titleMenu();return}
  if(mode==='end'){restart();return}
+ if(locS){locS=null;sfx('ok');return}
  if(mapS){if(mapS.done){const tr=mapS.travel;mapS=null;sfx('ok');if(tr)next()}return}
  if(diceS){if(diceS.done){diceS=null;sfx('ok');next()}return}
  if(waiting||fadeTo||pendingNext)return;
@@ -1045,7 +1046,7 @@ const hurt=v=>()=>{hp=Math.max(5,hp-v);renderStats()},heal=v=>()=>{hp=Math.min(m
 // region map
 const RP={honeyholt:[188,46],ford:[150,94],inn:[116,124],oldtown:[70,152]};
 const ROUTE=[[188,46],[176,62],[162,80],[150,94],[136,108],[116,124],[96,136],[70,152]];
-let mapS=null,regionAt='honeyholt';
+let mapS=null,locS=null,regionAt='honeyholt';
 const routeIdx={honeyholt:0,ford:3,inn:5,oldtown:7};
 function routePt(f){const n=ROUTE.length-1,i=Math.min(n-1,Math.floor(f*n)),k=f*n-i;return [ROUTE[i][0]+(ROUTE[i+1][0]-ROUTE[i][0])*k,ROUTE[i][1]+(ROUTE[i+1][1]-ROUTE[i][1])*k]}
 function drawRegion(now){
@@ -1086,6 +1087,21 @@ function toggleFS(){const on=!document.body.classList.contains('fs');document.bo
 const fsChg=()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('fsbtn').classList.remove('on');$('fsbtn').textContent='Tam ekran (F)'}};document.addEventListener('fullscreenchange',fsChg);document.addEventListener('webkitfullscreenchange',fsChg);
 $('fsbtn').onclick=()=>{toggleFS();$('fsbtn').blur()};
 addEventListener('keydown',e=>{const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if(e.key==='f'||e.key==='F')toggleFS()});
+function openLocal(){if(locS){locS=null;return}if(mode!=='town'||panelOn()||cur||diceS||waiting||fadeTo||mapS||battle)return;ensureAudio();locS={build:true,img:null};sfx('ok')}
+function buildLocal(t){const o=OFF(),mh=map.length,mw=map[0].length;const bc=document.createElement('canvas');bc.width=mw*T;bc.height=mh*T;const b=bc.getContext('2d');
+ for(let cy0=0;cy0<mh;cy0+=12)for(let cx0=0;cx0<mw;cx0+=16){g.clearRect(0,0,W,H);for(let y=cy0;y<Math.min(mh,cy0+12);y++)for(let x=cx0;x<Math.min(mw,cx0+16);x++){const r=map[y];if(!r||r[x]===undefined)continue;drawTile(r[x],(x-cx0)*T,(y-cy0)*T,x-o.x,y-o.y,t)}b.drawImage(cv,0,0,W,H,cx0*T,cy0*T,W,H)}
+ return {img:bc,mw,mh,o}}
+function drawLocal(now){if(!locS)return;if(mode!=='town'){locS=null;return}if(locS.build){locS.build=false;Object.assign(locS,buildLocal(now-t0))}
+ const {img,mw,mh,o}=locS;px('#4f4366',0,0,W,H);const top=16,bw=W-12,bh=H-top-14;const s=Math.min(bw/(mw*T),bh/(mh*T));const dw=Math.floor(mw*T*s),dh=Math.floor(mh*T*s);const X0=Math.floor((W-dw)/2),Y0=top+Math.floor((bh-dh)/2);
+ px('#fdf3e7',X0-2,Y0-2,dw+4,dh+4);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,X0,Y0,dw,dh);g.imageSmoothingEnabled=false;
+ if(tintTown){g.globalAlpha=.25;px('#4f4366',X0,Y0,dw,dh);g.globalAlpha=1}
+ const P=(lx,ly)=>[X0+((lx+o.x)*T+8)*s,Y0+((ly+o.y)*T+8)*s];
+ for(const a of actors){if(a.hide)continue;const [x,y]=P((a.px??a.x*T)/T,(a.py??a.y*T)/T);px('#4f4366',Math.round(x)-2,Math.round(y)-2,4,4);px('#c7b8e3',Math.round(x)-1,Math.round(y)-1,2,2)}
+ const [mx,my]=P(pl.x/T,pl.y/T);const bl=Math.floor(now/300)%2;px('#4f4366',Math.round(mx)-3,Math.round(my)-3,6,6);px(bl?'#e8738f':'#ffd36b',Math.round(mx)-2,Math.round(my)-2,4,4);
+ g.font='8px "Press Start 2P", monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fdf3e7';g.fillText(((AREAS[area]||{}).title)||'HONEYHOLT',W/2,9);
+ g.font='8px "Pixelify Sans", sans-serif';g.fillText('Sen buradasın  ·  L ya da Esc: kapat',W/2,H-6)}
+addEventListener('keydown',e=>{const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if((e.key==='l'||e.key==='L')&&!e.repeat)openLocal();else if(e.key==='Escape'&&locS)locS=null});
+$('locbtn').onclick=()=>{openLocal();$('locbtn').blur()};
 $('mapbtn').onclick=()=>{if(mapS&&!mapS.travel){mapS=null}else openMap()};
 
 /* ---------- RPG: character, inventory, areas, combat, save ---------- */
@@ -1483,7 +1499,7 @@ function clockTick(dt){
  if(mode==='title'||mode==='end'){clockEl.textContent='';return}
  // story set a time of day through tintTown: follow it
  if(tintTown!==autoTint){const c=tintTown&&tintTown[0];if(c==='#c96f9e'){if(hour()<18||hour()>=21)storyTime(19)}else if(!tintTown){if(hour()<7||hour()>=18)storyTime(7)}}
- const run=mode==='town'&&!cur&&!waiting&&!fadeTo&&!pendingNext&&!panelOn()&&!mapS&&!diceS&&!encOn&&!battle;
+ const run=mode==='town'&&!cur&&!waiting&&!fadeTo&&!pendingNext&&!panelOn()&&!mapS&&!locS&&!diceS&&!encOn&&!battle;
  if(run){clock.min+=RATE*dt;if(clock.min>=1440){clock.min-=1440;clock.day++}}
  autoTint=tintFor();tintTown=autoTint;
  const si=seasonIdx();if(si!==lastSeason){lastSeason=si;SEA=SEASONS[si];if(mode!=='title')toast(SEA.n+' geldi')}SEA=SEASONS[si];
@@ -1978,8 +1994,8 @@ function loop(now){
  g.clearRect(0,0,W,H);
  if(mode==='title')drawTitle(t);else if(mode==='town')drawTown(t);else if(mode==='fest')drawFest(t);else if(mode==='cut')drawCut(t);else if(mode==='battle')drawBattle(t);else drawEnd(t);
  if(caption){g.font='8px "Press Start 2P", monospace';const w=g.measureText(caption).width+20;px('#6b5a8e',W/2-w/2-2,H/2-14,w+4,24);px('#fdf3e7',W/2-w/2,H/2-12,w,20);g.fillStyle='#4f4366';g.textAlign='center';g.textBaseline='middle';g.fillText(caption,W/2,H/2-1)}
- drawRegion(now);
- hudEl.style.visibility=(mapS||diceS||mode==='battle'||panelOn())?'hidden':'';
+ drawRegion(now);drawLocal(now);
+ hudEl.style.visibility=(mapS||locS||diceS||mode==='battle'||panelOn())?'hidden':'';
  drawDice(now);
  if(fade>0){g.globalAlpha=fade;px('#4f4366',0,0,W,H);g.globalAlpha=1}
  if(Math.floor(now/250)!==loop.k){loop.k=Math.floor(now/250);renderStats()}
