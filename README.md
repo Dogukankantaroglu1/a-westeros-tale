@@ -1,0 +1,18 @@
+# A Westeros Tale · Bölüm 1
+
+Pastel 8-bit tarayıcı RPG'si. Honeyholt'ta bir kasap çırağının şövalye olma hikâyesi.
+
+## Oynamak
+`index.html` dosyasını tarayıcıda aç. Kurulum gerekmez, tek dosya.
+
+GitHub Pages ile yayınlamak için: Settings → Pages → Branch: `main`, klasör: `/ (root)`.
+
+## Kontroller
+- Ok tuşları / WASD: yürü
+- Boşluk / Enter: konuş, etkileşim
+- E: çanta · T: ticaret · M: harita
+
+Kayıtlar tarayıcının localStorage'ında tutulur; ayrıca kayıt kodu kopyalanabilir.
+
+## Not
+Hayran yapımı, ticari olmayan bir oyundur. Tüm piksel sanatı ve müzik orijinaldir.
