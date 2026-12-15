@@ -58,6 +58,13 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 .toast{position:absolute;left:50%;top:34px;transform:translateX(-50%);background:#4f4366;color:#fdf3e7;padding:3px 10px;border-radius:4px;font-size:clamp(11px,2vw,14px);opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;white-space:nowrap}.toast.on{opacity:.95}
 .tools button{padding:4px 12px;font-size:14px;min-height:40px;white-space:nowrap}
 button:focus-visible{outline:3px solid #e06f90;outline-offset:2px}
+.coin{width:1.05em;height:1.05em;image-rendering:pixelated;vertical-align:-.18em;margin:0 2px 0 1px}#purse .coin{width:1.5em;height:1.5em;vertical-align:-.4em}#purse{display:flex;align-items:center;gap:1px}#purse:empty{display:none}
+#fsbtn.on{background:#f4b3c2}
+body.fs{padding:4px;min-height:100dvh;justify-content:center}body.fs h1,body.fs .help{display:none}
+body.fs .shell{max-width:min(100%,calc((100dvh - 250px)*4/3 + 42px));padding:10px 10px 12px}
+@media(orientation:landscape){body.fs .shell{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:center;gap:8px 14px;width:auto;max-width:none;padding:8px 12px;border-radius:14px}
+body.fs .screen{grid-column:2;grid-row:1/3;height:min(calc(100dvh - 34px),calc((100vw - 330px)*3/4));width:auto;aspect-ratio:4/3}
+body.fs .pads{display:contents}body.fs .dpad{grid-column:1;grid-row:1/3}body.fs .ab{grid-column:3;grid-row:1;justify-content:center}body.fs .tools{grid-column:3;grid-row:2;flex-direction:column;align-items:stretch}}
 .help{max-width:760px;margin:16px 0 0;font-size:15px;text-align:center;opacity:.85}
 @media(orientation:landscape) and (max-height:560px){body{padding:6px;min-height:100dvh;justify-content:center}h1,.help{display:none}
 .shell{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:center;gap:8px 12px;width:auto;max-width:none;padding:8px 12px;border-radius:14px}
@@ -83,11 +90,11 @@ button:focus-visible{outline:3px solid #e06f90;outline-offset:2px}
    <button data-k="left" aria-label="Sol">◀</button><span></span><button data-k="right" aria-label="Sağ">▶</button>
    <span></span><button data-k="down" aria-label="Aşağı">▼</button><span></span>
   </div>
-  <div class="tools"><button id="mapbtn">Harita (M)</button><button id="invbtn">Çanta (E)</button><button id="savebtn">Kaydet</button><button id="mute">Müzik: açık</button></div>
+  <div class="tools"><button id="mapbtn">Harita (M)</button><button id="invbtn">Çanta (E)</button><button id="savebtn">Kaydet</button><button id="mute">Müzik: açık</button><button id="fsbtn">Tam ekran (F)</button></div>
   <div class="ab"><button id="abtn" aria-label="A: konuş ve devam et">A</button></div>
  </div>
 </div>
-<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk, Enter ya da A.</p>
+<p class="help">Yön tuşları ya da WASD ile yürü. Konuşmak ve devam etmek için Boşluk, Enter ya da A. Tam ekran için F.</p>
 
 <script>
 {
@@ -282,7 +289,12 @@ const townActors=[
  {id:'fish',x:17,y:9},{id:'cheese',x:19,y:9},{id:'mina',x:22,y:9},{id:'old',x:24,y:6},
  {id:'garrett',x:5,y:15},{id:'orrin',x:22,y:15}];
 let setGoal=function(s){goalEl.textContent=s};
-function setPurse(){purseEl.textContent=mode==='title'||mode==='end'?'':'Kese: '+purse+' gümüş yıldız'}
+const COINSRC=(()=>{const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');const st=['..S..','SSSSS','.SSS.','.S.S.','S...S'];
+ for(let j=0;j<12;j++)for(let i=0;i<12;i++){const d=Math.hypot(i-5.5,j-5.5);if(d>5.9)continue;let col=d>4.9?'#6b5a8e':(d>3.9&&i+j>12?'#a9b0c8':'#e4e8f2');
+  const si=i-4,sj=j-3;if(si>=0&&si<5&&sj>=0&&sj<5&&st[sj][si]==='S')col='#f2c46a';if(d<=4.9&&d>3.9&&i+j<9)col='#fbfcff';x.fillStyle=col;x.fillRect(i,j,1,1)}
+ return c.toDataURL()})();
+const COIN='<img class="coin" src="'+COINSRC+'" alt="yıldız">';
+function setPurse(){purseEl.innerHTML=mode==='title'||mode==='end'?'':'Kese: '+COIN+purse+' gümüş yıldız'}
 
 /* ---------- dialogue ---------- */
 let queue=[],cur=null,shown=0,typing=false,onDone=null;
@@ -1047,6 +1059,11 @@ function drawRegion(now){
 const travel=(from,to,title)=>()=>{mapS={t0:performance.now(),from,to,travel:true,title};sfx('whoosh');return 'wait'};
 function openMap(){if(mode==='title'||mode==='end'||mode==='battle'||panelOn()||cur||diceS||waiting||fadeTo)return;ensureAudio();mapS={t0:performance.now(),at:area==='castle'?'honeyholt':regionAt,title:area==='castle'?'HONEYHOLT HİSARI':mode==='town'?(AREAS[area]||{}).title||'HONEYHOLT':''};sfx('ok')}
 addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(mapS&&!mapS.travel){mapS=null}else openMap()}});
+function toggleFS(){const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('fsbtn').classList.toggle('on',on);$('fsbtn').textContent=on?'Küçült (F)':'Tam ekran (F)';
+ try{if(on){const r=document.documentElement.requestFullscreen;r&&document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('fsbtn').classList.remove('on');$('fsbtn').textContent='Tam ekran (F)'}});
+$('fsbtn').onclick=()=>{toggleFS();$('fsbtn').blur()};
+addEventListener('keydown',e=>{const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if(e.key==='f'||e.key==='F')toggleFS()});
 $('mapbtn').onclick=()=>{if(mapS&&!mapS.travel){mapS=null}else openMap()};
 
 /* ---------- RPG: character, inventory, areas, combat, save ---------- */
@@ -1141,7 +1158,7 @@ function invPanel(){
  const ql=[Q.yolcu===1?'Yolcunun kesesini kuledeki haydutlardan geri al.':'',Q.yolcu===2?'Keseyi yoldaki yolcuya götür.':'',...pathHints()].filter(Boolean);
  openPanel(`<h2>${esc(LOOK.name)} <small>Seviye ${lvl} · Tecrübe ${xp}/${need(lvl)}</small></h2><p class="note">${calText()}</p>
  <div class="two"><div><h3>Statlar ${pts?`<small class="hl">${pts} puan dağıt</small>`:''}</h3><div class="sts">${STK.map(k=>`<div><span>${STN[k]}</span><b>${ST[k]}</b>${pts?`<button data-p="${k}" aria-label="${STN[k]} artır">+</button>`:''}<em>${mod(ST[k])>=0?'+':''}${mod(ST[k])}</em></div>`).join('')}<div><span>Kılıç</span><b>${ST.kil}</b></div></div>
- <p class="note">Can ${Math.round(hp)}/${maxHp()} · Saldırı +${atkB()} · Zırh ${pAC()} · Kese ${purse}</p></div>
+ <p class="note">Can ${Math.round(hp)}/${maxHp()} · Saldırı +${atkB()} · Zırh ${pAC()} · Kese ${COIN}${purse}</p></div>
  <div><h3>Ekipman</h3>${eqRow('silah','Silah')}${eqRow('govde','Gövde')}${eqRow('zirh','Zırh')}
  <h3>Çanta</h3><div class="items">${items.length?items.map(k=>{const it=ITEMS[k];return `<div class="it"><span><b>${it.n}</b>${INV[k]>1?' x'+INV[k]:''}<small>${it.d}</small></span>${it.slot&&EQ[it.slot]!==k?`<button data-e="${k}">Kuşan</button>`:''}${it.heal?`<button data-h="${k}">Kullan</button>`:''}</div>`}).join(''):'<p class="note">Boş.</p>'}</div>
  ${ql.length?`<h3>Görevler</h3>${ql.map(q=>`<p class="note">• ${q}</p>`).join('')}`:''}</div></div>
@@ -1156,7 +1173,7 @@ function useItem(k){INV[k]--;if(!INV[k])delete INV[k];const h=Math.min(maxHp()-h
 // ---------- shop ----------
 const price=k=>Math.max(1,Math.round(ITEMS[k].price*(1-.06*mod(ST.kar))));
 function shopPanel(title='Gezgin satıcı',list=['ekmek','ot','bal','sopa']){panel.dataset.x='';
- openPanel(`<h2>${title} <small>Kese: ${purse} yıldız${mod(ST.kar)>0?' · Karizma indirimi':''}</small></h2><div class="items">${list.map(k=>`<div class="it"><span><b>${ITEMS[k].n}</b> · ${price(k)} yıldız<small>${ITEMS[k].d}${INV[k]?' · Çantada '+INV[k]:''}</small></span><button data-b="${k}" ${purse<price(k)?'disabled':''}>Satın al</button></div>`).join('')}</div><div class="btns"><button id="shX" class="pri">Kapat</button></div>`,()=>next());
+ openPanel(`<h2>${title} <small>Kese: ${COIN}${purse} yıldız${mod(ST.kar)>0?' · Karizma indirimi':''}</small></h2><div class="items">${list.map(k=>`<div class="it"><span><b>${ITEMS[k].n}</b> · ${COIN}${price(k)} yıldız<small>${ITEMS[k].d}${INV[k]?' · Çantada '+INV[k]:''}</small></span><button data-b="${k}" ${purse<price(k)?'disabled':''}>Satın al</button></div>`).join('')}</div><div class="btns"><button id="shX" class="pri">Kapat</button></div>`,()=>next());
  panel.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;if(purse<price(k))return;purse-=price(k);setPurse();INV[k]=(INV[k]||0)+1;sfx('ok');shopPanel(title,list)});
  $('shX').onclick=closePanel;
 }
@@ -1840,7 +1857,7 @@ invPanel=function(){
  const ql=[Q.yolcu===1?'Yolcunun kesesini kuledeki haydutlardan geri al.':'',Q.yolcu===2?'Keseyi yoldaki yolcuya götür.':'',...pathHints()].filter(Boolean);
  openPanel(`<h2>${esc(LOOK.name)} <small>Seviye ${lvl} · Tecrübe ${xp}/${need(lvl)}</small></h2><p class="note">${calText()}</p>
  <div class="two"><div><h3>Statlar ${pts?`<small class="hl">${pts} puan dağıt</small>`:''}</h3><div class="sts">${STK.map(k=>`<div><span>${STN[k]}</span><b>${ST[k]}</b>${pts?`<button data-p="${k}" aria-label="${STN[k]} artır">+</button>`:''}<em>${mod(ST[k])>=0?'+':''}${mod(ST[k])}</em></div>`).join('')}<div><span>Kılıç</span><b>${ST.kil}</b></div></div>
- <p class="note">Can ${Math.round(hp)}/${maxHp()} · Saldırı +${atkB()} · Zırh ${pAC()} · Kese ${purse}</p>
+ <p class="note">Can ${Math.round(hp)}/${maxHp()} · Saldırı +${atkB()} · Zırh ${pAC()} · Kese ${COIN}${purse}</p>
  <h3>Ekipman</h3>${eqRow('silah','Silah')}${eqRow('govde','Gövde')}${eqRow('zirh','Zırh')}</div>
  <div><h3>Çanta <small>${cells.length}/${BAGN}</small></h3>${gridHTML(invSel)}
  <div class="det">${it?`<b>${it.n}</b>${c[1]>1?' x'+c[1]:''}<small>${it.d}</small><div class="btns">${it.slot?`<button data-e="${c[0]}">Kuşan</button>`:''}${it.heal?`<button data-h="${c[0]}">Kullan</button>`:''}<button data-dr="${c[0]}">Bırak</button></div>`:'<small>Bir eşyaya dokun.</small>'}</div>
@@ -1862,10 +1879,10 @@ const wants=(id,k)=>{const w=prof(id).w;return w==='*'||w.includes(CAT[k])};
 function tradePanel(id,onClose){
  panel.dataset.x='';const P=prof(id),nm=(people[id]&&people[id].name)||NAMES[id]||'Satıcı';
  const cells=bagCells(),c=cells[trSel],k=c&&c[0];
- const stock=P.s.map(s=>`<div class="it"><img class="ic" src="${icon(s)}" alt=""><span><b>${ITEMS[s].n}</b> · ${price(s)} yıldız<small>${ITEMS[s].d}</small></span><button data-b="${s}" ${purse<price(s)||!roomFor(s)?'disabled':''}>Al</button></div>`).join('')||'<p class="note">Satacak bir şeyi yok.</p>';
+ const stock=P.s.map(s=>`<div class="it"><img class="ic" src="${icon(s)}" alt=""><span><b>${ITEMS[s].n}</b> · ${COIN}${price(s)} yıldız<small>${ITEMS[s].d}</small></span><button data-b="${s}" ${purse<price(s)||!roomFor(s)?'disabled':''}>Al</button></div>`).join('')||'<p class="note">Satacak bir şeyi yok.</p>';
  let sell='<small>Satmak için çantandan bir eşya seç.</small>';
- if(k){const ok=wants(id,k);sell=`<b>${ITEMS[k].n}</b><small>${ok?'Teklif: '+sellPrice(k)+' yıldız':nm+' bunu istemiyor.'}</small><div class="btns"><button data-s="${k}" class="pri">${ok?'Sat ('+sellPrice(k)+')':trPend===k?'Yine de bedava ver':'Sat'}</button></div>`}
- openPanel(`<h2>${esc(nm)} <small>Kese: ${purse} yıldız</small></h2>${trMsg?`<p class="say">“${esc(trMsg)}”</p>`:''}
+ if(k){const ok=wants(id,k);sell=`<b>${ITEMS[k].n}</b><small>${ok?'Teklif: '+COIN+sellPrice(k)+' yıldız':nm+' bunu istemiyor.'}</small><div class="btns"><button data-s="${k}" class="pri">${ok?'Sat ('+sellPrice(k)+')':trPend===k?'Yine de bedava ver':'Sat'}</button></div>`}
+ openPanel(`<h2>${esc(nm)} <small>Kese: ${COIN}${purse} yıldız</small></h2>${trMsg?`<p class="say">“${esc(trMsg)}”</p>`:''}
  <div class="two"><div><h3>Satıyor</h3><div class="items">${stock}</div></div><div><h3>Çantan <small>${cells.length}/${BAGN}</small></h3>${gridHTML(trSel)}<div class="det">${sell}</div></div></div>
  <div class="btns"><button id="trX" class="pri">Bitir</button></div>`,()=>{trSel=-1;trMsg='';trPend=null;if(onClose)onClose()});
  panel.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{trSel=+b.dataset.cell;trPend=null;trMsg='';tradePanel(id,onClose);const f=panel.querySelector('[data-s]');if(f)f.focus()});
