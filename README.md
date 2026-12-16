@@ -10,7 +10,14 @@ GitHub Pages ile yayınlamak için: Settings → Pages → Branch: `main`, klas�
 ## Kontroller
 - Ok tuşları / WASD: yürü (dokunmatik ekranlarda yön tuşları görünür)
 - Boşluk / Enter: konuş, etkileşim
-- Tab: çanta · T: ticaret · L: yerel harita · M: dünya haritası · F: tam ekran
+- Shift: koş · ekrana dokun: oraya yürü
+- J: günlük (görevler, ilişkiler) · Tab: çanta · T: ticaret · L: yerel harita · M: dünya haritası · F: tam ekran
+
+## Neler var
+- Kasap tezgâhı mini oyunu, talim kuklasında ritim oyunu
+- Zamanlamalı vuruş, savuşturma ve Ritim kırma hamlesiyle dövüş
+- Yan görevler, görev günlüğü, ilişki ve köy itibarı
+- Mevsime, saate ve mekâna göre değişen müzikler
 
 Kayıtlar tarayıcının localStorage'ında tutulur; ayrıca kayıt kodu kopyalanabilir.
 
